@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>のぼれ！スカイクライマー｜左右の手でビルを登る無料ブラウザゲーム</title>
+<meta name="description" content="左手・右手のボタンを交互に押してビルの外壁を登るブラウザゲーム。最初のビルは20階、クリアするごとに5階ずつ高くなります。閉まる窓や植木鉢、犬やサルの投げ物、カラスをよけて屋上を目指し、ヘリのバーにつかまればクリア。10階ごとにチェックポイント。PC・スマホ対応、インストール不要・無料で遊べます。">
+<link rel="canonical" href="https://itsukiaida.github.io/sky-climber/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e1930">
+<meta name="google-site-verification" content="fKrBuff_rTne9gJJHi83a1yGWmYiQ3_LFzbGBx9xjL0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="のぼれ！スカイクライマー">
+<meta property="og:title" content="のぼれ！スカイクライマー">
+<meta property="og:description" content="左右の手を交互に動かしてビルを登る。だんだん高くなるビルに挑み、屋上のヘリにつかまればクリア。無料ブラウザゲーム。">
+<meta property="og:url" content="https://itsukiaida.github.io/sky-climber/">
+<meta property="og:image" content="https://itsukiaida.github.io/sky-climber/skyclimber-ogp_20261130.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@type": "VideoGame",
+"name": "のぼれ！スカイクライマー",
+"description": "左手・右手のボタンを交互に押してビルの外壁を登るブラウザゲーム。ビルは20階から始まり、クリアするごとに5階ずつ高くなる。閉まる窓や植木鉢をよけ、屋上でヘリのバーにつかまればクリア。",
+"url": "https://itsukiaida.github.io/sky-climber/",
+"genre": "ブラウザゲーム",
+"applicationCategory": "Game",
+"operatingSystem": "Web browser",
+"offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}
+}
+</script>
+<style>
+#kitFooter { text-align: center; font-size: 11px; line-height: 1.55; color: #d7e3f2; padding: 3px 10px 1px;}
+.panel button.sub { background: #dfe6ee; color: #33475e;}
+</style>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #0e1622; color: #fff;
+    display: flex; justify-content: center;
+  }
+  #app {
+    width: 100%; max-width: 430px; height: 100dvh;
+    display: flex; flex-direction: column;
+    background: linear-gradient(#0e1930 0%, #27436e 52%, #56719c 100%);
+    overflow: hidden; position: relative;
+  }
+  header { padding: 6px 10px 2px; color: #e9eff9; }
+  header h1 { font-size: 18px; margin: 0; text-align: center; letter-spacing: .12em; color: #ffd9a0; text-shadow: 0 0 6px rgba(255,180,80,.75), 0 0 20px rgba(255,140,60,.4); }
+  header h1 .ver { font-size: 10px; letter-spacing: .08em; color: #9fb4d8; text-shadow: none; vertical-align: middle; }
+  #hud {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 700; padding: 2px 2px 4px; color: #e9eff9; font-variant-numeric: tabular-nums;
+  }
+  #hud .lives { letter-spacing: 2px; }
+  #hudStage { text-align: center; font-size: 27px; font-weight: 800; letter-spacing: .1em; color: #ffd9a0; text-shadow: 0 0 8px rgba(255,180,80,.55); padding: 3px 0 1px; font-variant-numeric: tabular-nums; }
+  #hudStage .done { font-size: 14px; font-weight: 700; color: #9fb4d8; text-shadow: none; letter-spacing: .05em; margin-left: 8px; }
+  #msg {
+    min-height: 24px; text-align: center; font-size: 14px; font-weight: 700;
+    color: #ffcf99; padding: 0 8px;
+  }
+  /* ===== building view ===== */
+  #view { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  #view::before { content: ''; position: absolute; top: 12px; right: 14px; width: 42px; height: 42px; border-radius: 50%; background: #f5eedd; box-shadow: 0 0 24px rgba(245,238,221,.55); z-index: 0; pointer-events: none; }
+  #view::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .75;
+    background-image: radial-gradient(1.5px 1.5px at 8% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 22% 8%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 90% 30%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 96% 12%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 4% 44%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 15% 62%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 93% 58%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 85% 78%, #fff 50%, transparent 51%); }
+  #clouds, #fgClouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #clouds { z-index: 0; }
+  #fgClouds { z-index: 7; }
+  .cloud { position: absolute; background: #35496b; border-radius: 999px; will-change: transform; opacity: .85; }
+  .cloud::before, .cloud::after { content: ''; position: absolute; background: #35496b; border-radius: 50%; }
+  .cloud.white, .cloud.white::before, .cloud.white::after { background: #fff; }
+  .cloud::before { width: 55%; height: 190%; left: 14%; top: -95%; }
+  .cloud::after { width: 38%; height: 130%; right: 12%; top: -55%; }
+  #building {
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 1;
+    top: 0; bottom: 0; width: min(88vw, 330px);
+    /* 壁の色と両側の帯は行ごとに持たせる（屋上より上にビルを続かせないため） */
+  }
+  .row.wrow { border-left: 4px solid #39496a; border-right: 4px solid #39496a; box-sizing: border-box; }
+  #bInner {
+    position: absolute; left: 0; right: 0; top: -120px; bottom: -120px;
+    background: repeating-linear-gradient(#66738d 0 34px, #57657e 34px 36px);
+    will-change: transform;
+  }
+  /* ===== 全体の現在位置バー（左端） ===== */
+  #prog { position: absolute; left: 5px; top: 26px; bottom: 10px; width: 12px; z-index: 8; pointer-events: none; }
+  #progTop { position: absolute; top: -21px; left: 50%; transform: translateX(-50%); font-size: 13px; }
+  #prog .ptrack { position: absolute; inset: 0; background: rgba(10,30,50,.32); border: 1px solid rgba(255,255,255,.65); border-radius: 7px; }
+  #prog .preach { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 0; background: rgba(255,255,255,.5); border-radius: 5px; }
+  #prog .pfill { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 0; background: linear-gradient(#ffd83d, #ff9a3d); border-radius: 5px; }
+  #prog .tick { position: absolute; left: 1px; right: 1px; height: 2px; background: rgba(255,255,255,.85); }
+  #pmark {
+    position: absolute; left: 50%; width: 18px; height: 18px; margin-left: -9px; bottom: -9px;
+    border-radius: 50%; background: #e0653a; border: 2.5px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.45);
+  }
+  #pnum {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    background: rgba(10,25,40,.75); color: #fff; font-size: 10px; font-weight: 800;
+    padding: 1px 5px; border-radius: 6px; white-space: nowrap;
+  }
+  /* ===== 救出ヘリコプター ===== */
+  #heli { position: absolute; left: 0; top: 0; width: 240px; height: 150px; z-index: 6; pointer-events: none; display: none; will-change: transform; }
+  #heli .rotor { animation: rotorSpin .15s linear infinite alternate; transform-box: fill-box; transform-origin: center; }
+  #heli .trotor { animation: rotorSpinY .12s linear infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes rotorSpin { from { transform: scaleX(1); } to { transform: scaleX(0.1); } }
+  @keyframes rotorSpinY { from { transform: scaleY(1); } to { transform: scaleY(0.15); } }
+  #heli.inrange .skidbar { fill: #8dff57; stroke: #2e7d32; filter: drop-shadow(0 0 5px rgba(110,255,80,.95)); }
+  #barkEl {
+    position: absolute; z-index: 9; display: none; pointer-events: none; white-space: nowrap;
+    background: #fff; color: #26303c; border: 2px solid #26303c; border-radius: 10px;
+    padding: 1px 8px; font-size: 14px; font-weight: 900; transform: translate(-50%, -110%);
+  }
+  .crowEl { position: absolute; width: 56px; z-index: 5; display: none; pointer-events: none; }
+  #gondola { position: absolute; left: 0; top: 0; width: 120px; z-index: 6; display: none; pointer-events: none; will-change: transform; }
+  #gondola .gBasket { position: relative; background: #6b543a; border: 2px solid #46351f; border-radius: 5px; text-align: center; font-size: 24px; line-height: 1.3; }
+  #gondola .gSponge { position: absolute; top: -8px; left: 50%; font-size: 18px; line-height: 1; opacity: 0; }
+  #gondola.wiping .gSponge { opacity: 1; animation: wipeMove .85s ease-in-out infinite alternate; }
+  @keyframes wipeMove { from { transform: translateX(-40px) rotate(-10deg); } to { transform: translateX(22px) rotate(10deg); } }
+  #gondola .gSpark { position: absolute; top: -16px; right: 4px; font-size: 16px; line-height: 1; opacity: 0; transition: opacity .25s; }
+  #gondola.sparkle .gSpark { opacity: 1; }
+  .crowWing { transform-box: fill-box; transform-origin: 85% 90%; animation: flap .34s infinite alternate ease-in-out; }
+  @keyframes flap { from { transform: rotate(26deg); } to { transform: rotate(-34deg); } }
+  #drone { position: absolute; width: 112px; z-index: 6; display: none; pointer-events: none; transform: translate(-50%, -100%); }
+  .drotor { transform-box: fill-box; transform-origin: center; animation: dspin .16s infinite alternate linear; }
+  @keyframes dspin { from { transform: scaleX(.3); } to { transform: scaleX(1); } }
+  #drone .dhandle { fill: #ffd83d; stroke: #b8860b; }
+  #drone.hover .dhandle { animation: hpulse .45s infinite alternate; }
+  @keyframes hpulse { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+  .row { position: relative; display: flex; width: 100%; }
+  .row .fno {
+    position: absolute; left: -34px; top: 50%; transform: translateY(-50%);
+    width: 30px; text-align: right; font-size: 11px; font-weight: 700; color: #c9d6ea;
+  }
+  .cell { flex: 1 1 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  .win {
+    width: 62%; height: 64%; border: 3px solid #2b3852; border-radius: 3px;
+    background: linear-gradient(160deg, #ffedb8 0%, #ffd98a 55%, #f7b955 100%);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .win.gripped { outline: 3px solid #fff3c4; outline-offset: 1px; box-shadow: 0 0 10px rgba(255,220,150,.9); }
+  .flipx { display: inline-block; transform: scaleX(-1); }
+  .win .shutter {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+    background: repeating-linear-gradient(#4a5872 0 5px, #3c4a61 5px 10px);
+    border-bottom: 3px solid #232f45;
+  }
+  .win.closing { background: #f4e3bb; }
+  .win.closed { background: repeating-linear-gradient(#59637a 0 6px, #47536a 6px 12px); }
+  .win.blocked {
+    background: repeating-linear-gradient(45deg, #333f55 0 7px, #28334a 7px 14px);
+    color: #d5deee; font-size: 13px; font-weight: 900;
+  }
+  .win.warn { background: #ff5a3c; box-shadow: 0 0 12px rgba(255,90,60,.95); animation: shake .12s infinite alternate; }
+  .cat { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 84%; z-index: 1; pointer-events: none; }
+  .cattail { transform-box: fill-box; transform-origin: 0% 100%; animation: tailSway 1.7s ease-in-out infinite alternate; }
+  @keyframes tailSway { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+  @keyframes shake { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+  .sky { flex: 1 1 0; }
+  .roofbar {
+    flex: 1 1 0; display: flex; align-items: center; justify-content: center;
+    background: #26334d; color: #ffd9a0; font-weight: 900; font-size: 15px;
+    border-bottom: 5px solid #141f33; letter-spacing: .1em;
+  }
+  .groundbar {
+    flex: 1 1 0; background: #333d4d; border-top: 5px solid #232b38;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .balcony { box-shadow: inset 0 -9px 0 #2b3850; }
+  #charSvg {
+    position: absolute; pointer-events: none; z-index: 5;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
+  }
+  .potEl {
+    position: absolute; font-size: 26px; z-index: 6; pointer-events: none;
+    transform: translateX(-50%); line-height: 1;
+  }
+  .potEl.warnpot { animation: shake .12s infinite alternate; }
+  .leaf { position: absolute; left: 0; font-size: 20px; z-index: 8; pointer-events: none; line-height: 1; }
+  /* ===== controls ===== */
+  #controls { display: flex; gap: 8px; padding: 6px 10px 0; }
+  #controls button {
+    min-height: 68px; border: none; border-radius: 14px; cursor: pointer;
+    font-family: inherit; font-weight: 900; color: #fff;
+    box-shadow: 0 3px 0 rgba(0,0,0,.3);
+  }
+  #controls button:active { transform: translateY(2px); box-shadow: none; }
+  .handBtn { flex: 3 1 0; font-size: 21px; }
+  #btnL { background: #2b5ea7; }
+  #btnR { background: #d1542c; }
+  .handBtn small { display: block; font-size: 11px; font-weight: 700; opacity: .85; }
+  #moveCol { flex: 2 1 0; display: flex; gap: 8px; }
+  #moveCol button { flex: 1 1 0; font-size: 22px; background: #3d4c63; }
+  #subRow { display: flex; gap: 8px; padding: 8px 10px 0; }
+  #subRow button {
+    flex: 1 1 0; min-height: 40px; border: none; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 800;
+    background: #ffb340; color: #3a2a05; box-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  #btnReset { background: #dfe6ee !important; color: #33475e !important; }
+  #btnSound { flex: 0.8 1 0; background: #bfe3c8 !important; color: #1e4630 !important; }
+  #spacer { height: calc(40px + env(safe-area-inset-bottom)); flex: 0 0 auto; }
+
+  /* ===== 間劇（3棟クリアごと） ===== */
+  #interOverlay .stageBox { width: 100%; max-width: 380px; }
+  #interWorld { position: relative; height: 180px; overflow: hidden; border-radius: 12px; border: 2px solid rgba(255,179,64,.5); background: linear-gradient(#16294d 0%, #33507e 55%, #5d84a6 100%); }
+  #interWorld::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #26334d; border-top: 4px solid #141f33; }
+  #interWorld .actor { position: absolute; z-index: 2; line-height: 1; }
+  #interWorld .actor svg { display: block; }
+  #interWorld .prop { position: absolute; z-index: 3; line-height: 1; }
+  .emojiActor { font-size: 44px; display: block; text-align: center; }
+  /* 間劇「屋上の一息」 */
+  #interWorld .brSky { position: absolute; inset: 0; z-index: 0; }
+  #interWorld .brCam { position: absolute; inset: 0; z-index: 1; transform-origin: 63% 88%; }
+  #interWorld .brBldg { position: absolute; bottom: 0; background-color: #131e33; background-image: radial-gradient(rgba(255,201,110,.9) 1.3px, transparent 1.8px), radial-gradient(rgba(160,200,255,.55) 1.1px, transparent 1.6px); background-size: 17px 19px, 23px 27px; background-position: 3px 5px, 9px 12px; border-top: 3px solid #0b1322; }
+  #interWorld .brCloud { position: absolute; border-radius: 50%; background: #fff; filter: blur(3px); z-index: 1; }
+  #interWorld .brSteam { position: absolute; border-radius: 50%; background: rgba(255,255,255,.8); filter: blur(1.5px); opacity: 0; z-index: 4; }
+  #interWorld .brFig { position: absolute; z-index: 2; line-height: 1; }
+  #interWorld .brWave { position: absolute; left: -10px; bottom: -8px; font-size: 13px; opacity: 0; }
+  /* シルエット間劇 */
+  #interWorld .siCam { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 92%; }
+  #interWorld .siWind { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); z-index: 3; opacity: 0; }
+  /* ===== overlays ===== */
+  .overlay {
+    position: absolute; inset: 0; background: rgba(5,10,20,.78); z-index: 20;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    background: #1e2c47; color: #eef3fb; border: 2px solid rgba(255,179,64,.85); border-radius: 16px; padding: 22px 20px; box-shadow: 0 0 24px rgba(255,160,60,.25);
+    text-align: center; max-width: 320px; width: 100%;
+  }
+  .panel h2 { margin: 0 0 8px; font-size: 22px; }
+  .panel p { margin: 6px 0; font-size: 15px; line-height: 1.55; }
+  .panel .big { font-size: 26px; font-weight: 900; }
+  .panel button {
+    margin-top: 12px; min-height: 52px; padding: 0 22px; border: none; border-radius: 12px;
+    font-family: inherit; font-size: 17px; font-weight: 900; cursor: pointer;
+    background: #ffb340; color: #3a2a05;
+  }
+  .panel button.cancel { background: #46536b; color: #e6ecf6; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>のぼれ！スカイクライマー <span class="ver">v13.1</span></h1>
+    <div id="hudStage">第1ビル</div>
+    <div id="hud">
+      <span id="hudFloor">0 / 20階</span>
+      <span id="hudScore">0点</span>
+      <span class="lives" id="hudLives">❤️❤️❤️</span>
+    </div>
+    <div id="msg">左手・右手を交互に押して登ろう！</div>
+  </header>
+
+  <div id="view">
+    <div id="clouds"></div>
+    <div id="building"><div id="bInner"></div></div>
+    <svg id="charSvg" aria-label="ビルを登る主人公"></svg>
+    <div class="potEl" id="potEl0" style="display:none">🪴</div>
+    <div class="potEl" id="potEl1" style="display:none">🪴</div>
+    <div class="potEl" id="throwEl0" style="display:none">📕</div>
+    <div class="potEl" id="throwEl1" style="display:none">👟</div>
+    <div class="potEl" id="throwEl2" style="display:none">🥫</div>
+    <div id="barkEl">ワン！</div>
+    <div class="crowEl" id="crowEl0" aria-hidden="true">
+      <svg viewBox="0 0 48 24">
+        <polygon points="2,12 13,9 13,16" fill="#22262e"/>
+        <ellipse cx="23" cy="13" rx="11" ry="5" fill="#22262e"/>
+        <path class="crowWing" d="M22 11 Q12 -3 2 2 Q12 6 18 12 Z" fill="#31363f"/>
+        <circle cx="32" cy="9" r="4.6" fill="#22262e"/>
+        <polygon points="36,8 43,9.5 36,11.5" fill="#d8932a"/>
+        <circle cx="33.5" cy="8.4" r="1" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="crowEl" id="crowEl1" aria-hidden="true">
+      <svg viewBox="0 0 48 24">
+        <polygon points="2,12 13,9 13,16" fill="#22262e"/>
+        <ellipse cx="23" cy="13" rx="11" ry="5" fill="#22262e"/>
+        <path class="crowWing" d="M22 11 Q12 -3 2 2 Q12 6 18 12 Z" fill="#31363f"/>
+        <circle cx="32" cy="9" r="4.6" fill="#22262e"/>
+        <polygon points="36,8 43,9.5 36,11.5" fill="#d8932a"/>
+        <circle cx="33.5" cy="8.4" r="1" fill="#fff"/>
+      </svg>
+    </div>
+    <div id="drone" aria-hidden="true">
+      <svg viewBox="0 0 120 74">
+        <line x1="38" y1="26" x2="16" y2="12" stroke="#44536b" stroke-width="5" stroke-linecap="round"/>
+        <line x1="82" y1="26" x2="104" y2="12" stroke="#44536b" stroke-width="5" stroke-linecap="round"/>
+        <rect class="drotor" x="2" y="7" width="30" height="5" rx="2.5" fill="#33475e"/>
+        <rect class="drotor" x="88" y="7" width="30" height="5" rx="2.5" fill="#33475e"/>
+        <rect x="34" y="18" width="52" height="20" rx="10" fill="#3f9be0" stroke="#2470a8" stroke-width="2"/>
+        <circle cx="60" cy="30" r="5" fill="#17324a"/>
+        <circle cx="60" cy="30" r="2.2" fill="#9fd0f2"/>
+        <line x1="60" y1="38" x2="60" y2="52" stroke="#44536b" stroke-width="4"/>
+        <rect class="dhandle" x="38" y="52" width="44" height="8" rx="4" stroke-width="2"/>
+      </svg>
+    </div>
+    <div id="gondola" aria-hidden="true"><div class="gBasket">👷<span class="gSponge">🧽</span><span class="gSpark">✨</span></div></div>
+    <div id="fgClouds"></div>
+    <div id="heli" aria-hidden="true">
+      <svg width="240" height="150" viewBox="0 0 240 150">
+        <polygon points="86,66 14,50 14,60 84,78" fill="#e0653a"/>
+        <rect x="6" y="38" width="7" height="26" rx="3" fill="#b34a24"/>
+        <line class="trotor" x1="9" y1="30" x2="9" y2="72" stroke="#33475e" stroke-width="4" stroke-linecap="round"/>
+        <rect x="114" y="36" width="9" height="12" fill="#33475e"/>
+        <rect class="rotor" x="18" y="30" width="204" height="6" rx="3" fill="#33475e"/>
+        <ellipse cx="122" cy="72" rx="54" ry="27" fill="#ff7847" stroke="#b34a24" stroke-width="2"/>
+        <ellipse cx="150" cy="65" rx="25" ry="17" fill="#bfe6ff" stroke="#5d84a6" stroke-width="2"/>
+        <path d="M 84 88 Q 122 102 162 88 L 158 96 Q 122 108 88 96 Z" fill="#fff" opacity="0.85"/>
+        <circle cx="104" cy="70" r="4" fill="#fff"/>
+        <line x1="98" y1="94" x2="90" y2="112" stroke="#44536b" stroke-width="5" stroke-linecap="round"/>
+        <line x1="148" y1="94" x2="156" y2="112" stroke="#44536b" stroke-width="5" stroke-linecap="round"/>
+        <rect class="skidbar" x="26" y="112" width="188" height="8" rx="4" fill="#ffd83d" stroke="#b8860b" stroke-width="2"/>
+      </svg>
+    </div>
+    <div id="prog" aria-label="全体の中の現在位置">
+      <div id="progTop">🏁</div>
+      <div class="ptrack"></div>
+      <div class="preach" id="progReach"></div>
+      <div class="pfill" id="progFill"></div>
+      <div class="tick" style="bottom:25%"></div>
+      <div class="tick" style="bottom:50%"></div>
+      <div class="tick" style="bottom:75%"></div>
+      <div id="pmark"><span id="pnum">0F</span></div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="handBtn" id="btnL"><span class="flipx">✋</span> 左手<small>キー：F</small></button>
+    <div id="moveCol">
+      <button id="btnLeft" aria-label="左へ移動">◀</button>
+      <button id="btnRight" aria-label="右へ移動">▶</button>
+    </div>
+    <button class="handBtn" id="btnR">右手 ✋<small>キー：J</small></button>
+  </div>
+  <div id="subRow">
+    <button id="btnMain">▶ スタート</button>
+    <button id="btnReset">最初から</button>
+    <button id="btnSound">🔊 音オン</button>
+  </div>
+  <footer id="kitFooter">
+© 2026 相田樹（ゲーム v13.1）<br>
+このゲームはブラウザの中だけで動作します。名前の登録はなく、結果が外部に送信されることはありません。
+</footer>
+  <div id="spacer"></div>
+
+  <div class="overlay" id="endOverlay">
+    <div class="panel">
+      <h2 id="endTitle">🎉 屋上に到着！</h2>
+      <p id="endText"></p>
+      <p class="big" id="endScore"></p>
+      <button id="btnAgain">もう一度登る</button>
+ <button id="btnCopy" class="sub" type="button">📋 結果をコピーする</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="resetOverlay">
+    <div class="panel">
+      <h2>最初から登り直す？</h2>
+      <p>今の記録（階数とスコア）は消えてしまいます。</p>
+      <button class="cancel" id="btnResetCancel">やめる</button>
+      <button id="btnResetOk">最初から</button>
+    </div>
+  </div>
+  <div class="overlay" id="interOverlay">
+    <div class="stageBox">
+      <div id="interWorld"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === CORE START ===
+'use strict';
+var TOTAL_FLOORS = 40;
+// ビルの高さ：1棟目は20階、クリアするごとに+5階（上限なし。90階のビルもある）
+function floorsForStage(stage) { return 15 + 5 * (stage || 1); }
+function topOf(b) { return (b && b.top) || TOTAL_FLOORS; }
+var COLS = 5;
+var MAX_POS = 3;              // 左手の列は 0..3（右手は +1）
+var CHECKPOINT_FLOOR = 10;    // 10,20,30階が中間足場
+var START_LIVES = 3;
+var RESPAWN_GRACE_SEC = 2.5;
+var DROP_GRACE_SEC = 1.0;
+var HAND_COOLDOWN_SEC = 0.25; // 手を動かしたあと次の手を受け付けるまでの間隔
+var BRACE_STUN_SEC = 0.6;     // 落ち物を踏ん張ったあとの「よろけ」時間
+var HARD_FLOOR = 21;          // この階から予告短縮・鉢高速化
+// 植木鉢の打ち止め・2個同時は屋上からの相対（打ち止め=最上階-5、2個同時=最上階-9から）
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+// row: 1..最上階 が窓の行。最上階+1（屋上の縁）と 0 以下は常につかめる扱い。
+function isOpen(b, row, col) {
+  if (row > topOf(b) || row < 1) return true;
+  return !b[row][col];
+}
+function validPos(b, row, pos) { return isOpen(b, row, pos) && isOpen(b, row, pos + 1); }
+function findValidPos(b, row, prefer) {
+  if (validPos(b, row, prefer)) return prefer;
+  for (var d = 1; d <= MAX_POS; d++) {
+    if (prefer - d >= 0 && validPos(b, row, prefer - d)) return prefer - d;
+    if (prefer + d <= MAX_POS && validPos(b, row, prefer + d)) return prefer + d;
+  }
+  return prefer;
+}
+// 盤面が屋上まで到達可能か（横移動＋登りのBFS）
+function canReachRoof(b) {
+  var startPos = findValidPos(b, 1, 1);
+  if (!validPos(b, 1, startPos)) return false;
+  var seen = {}, q = [[0, startPos]];
+  seen['0,' + startPos] = true;
+  while (q.length) {
+    var cur = q.shift(), f = cur[0], p = cur[1];
+    if (f >= topOf(b)) return true;
+    for (var d = -1; d <= 1; d += 2) {
+      var np = p + d;
+      if (np >= 0 && np <= MAX_POS && validPos(b, f + 1, np) && !seen[f + ',' + np]) {
+        seen[f + ',' + np] = true; q.push([f, np]);
+      }
+    }
+    if (validPos(b, f + 2, p) && !seen[(f + 1) + ',' + p]) {
+      seen[(f + 1) + ',' + p] = true; q.push([f + 1, p]);
+    }
+  }
+  return false;
+}
+// つかめない窓（最初から閉まっている窓）の配置を生成する。
+// 到達可能な盤面になるまで引き直す（シード決定的）。
+function generateBuilding(seed, top) {
+  top = top || TOTAL_FLOORS;
+  for (var attempt = 0; attempt < 300; attempt++) {
+    var rng = mulberry32((seed | 0) + attempt * 7919);
+    var b = [null]; b.top = top;
+    var prevBlocked = false;
+    for (var row = 1; row <= top; row++) {
+      var arr = [false, false, false, false, false];
+      if (row === 1) {
+        // スタートの両手（列1,2）は必ず開ける。端のどちらかをたまに閉める。
+        if (rng() < 0.5) arr[rng() < 0.5 ? 0 : 4] = true;
+      } else if (!prevBlocked && rng() < (row >= HARD_FLOOR ? 0.55 : 0.45)) {
+        // つかめない窓は「間引き」で置く：上下の行には置かない。
+        // 両手は揃えて横移動する仕組み上、連続する行に置くと
+        // 共通のつかめる位置が無くなり到達不能になるため。
+        var c = Math.floor(rng() * COLS);
+        arr[c] = true;
+        // 高い階では、たまに隣り合う2個（残りの位置からは登れる）
+        if (row >= HARD_FLOOR && rng() < 0.3) {
+          if (c === 0) arr[1] = true;
+          else if (c === COLS - 1) arr[COLS - 2] = true;
+          else arr[c + (rng() < 0.5 ? 1 : -1)] = true;
+        }
+        prevBlocked = true;
+        b.push(arr);
+        continue;
+      }
+      prevBlocked = false;
+      b.push(arr);
+    }
+    if (canReachRoof(b)) return b;
+  }
+  // フォールバック：全部開いている盤面
+  var open = [null]; open.top = top;
+  for (var r2 = 1; r2 <= top; r2++) open.push([false, false, false, false, false]);
+  return open;
+}
+// 窓に住む動物の配置（ビル2から猫、ビル3から犬。サルは後の段階で追加する）。
+// 猫の窓は手がかけられるので、到達可能性には影響しない。開いている窓にだけ置く。
+// 犬の窓は手がかけられない：盤面側を「閉まった窓」として扱い、
+// 到達可能性（canReachRoof）が保てる場所にだけ置く。
+var CATS_PER_BUILDING = 4;
+var DOGS_PER_BUILDING = 3;
+var MONKEYS_PER_BUILDING = 3;
+function generateAnimals(building, seed, stage) {
+  if (!stage || stage < 2) return [];
+  var animals = [];
+  var top = topOf(building);
+  // 間隔を保ちながら行を選ぶ（等間隔ベース。ランダム試行だけだと小さいビルで数がそろわないため）
+  function pickRows(rng, lo, hi, gapMin, gapVar, count) {
+    var rows = [];
+    for (var attempt = 0; attempt < 100 && rows.length < count; attempt++) {
+      rows = [];
+      var r = lo + Math.floor(rng() * 3);
+      while (rows.length < count && r <= hi) {
+        rows.push(r);
+        r += gapMin + Math.floor(rng() * (gapVar + 1));
+      }
+    }
+    return rows;
+  }
+  function shuffledCols(rng) {
+    var cols = [0, 1, 2, 3, 4];
+    for (var i = cols.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = cols[i]; cols[i] = cols[j]; cols[j] = t;
+    }
+    return cols;
+  }
+  // つかめない窓（犬・サル）を1つ置く。基準の行が無理なら上下に少しずらして試す
+  function placeBlocker(rng, baseRow, placedRows, gap) {
+    var cand = [baseRow, baseRow + 1, baseRow - 1, baseRow + 2, baseRow - 2];
+    for (var ci = 0; ci < cand.length; ci++) {
+      var r = cand[ci];
+      if (r < 5 || r > top - 3) continue;
+      var near = false;
+      for (var pi = 0; pi < placedRows.length; pi++) if (Math.abs(placedRows[pi] - r) < gap) near = true;
+      if (near) continue;
+      var cols = shuffledCols(rng);
+      for (var cc = 0; cc < cols.length; cc++) {
+        if (building[r][cols[cc]]) continue;
+        building[r][cols[cc]] = true;   // 犬・サルの窓はつかめない
+        if (!canReachRoof(building)) { building[r][cols[cc]] = false; continue; }
+        return { row: r, col: cols[cc] };
+      }
+    }
+    return null;
+  }
+  if (stage >= 3) {
+    var drng = mulberry32(((seed | 0) ^ 0x51ab27) + stage * 197);
+    var dogRows = pickRows(drng, 5, top - 3, 6, 2, DOGS_PER_BUILDING);
+    var placedD = [];
+    for (var di2 = 0; di2 < dogRows.length; di2++) {
+      var dp = placeBlocker(drng, dogRows[di2], placedD, 6);
+      if (!dp) continue;
+      placedD.push(dp.row);
+      animals.push({ type: 'dog', row: dp.row, col: dp.col, alerted: false, variant: animals.length % 2 });
+    }
+  }
+  if (stage >= 4) {
+    var mrng = mulberry32(((seed | 0) ^ 0x77c3d1) + stage * 211);
+    var monRows = pickRows(mrng, 5, top - 3, 6, 2, MONKEYS_PER_BUILDING);
+    var placedM = [], monCount = 0;
+    for (var mi2 = 0; mi2 < monRows.length; mi2++) {
+      var mp = placeBlocker(mrng, monRows[mi2], placedM, 6);
+      if (!mp) continue;
+      placedM.push(mp.row);
+      animals.push({ type: 'monkey', row: mp.row, col: mp.col, alerted: false, variant: monCount % 2 });
+      monCount++;
+    }
+  }
+  var rng = mulberry32(((seed | 0) ^ 0x9e3779b9) + stage * 131);
+  var catRows = pickRows(rng, 4, top - 3, 5, 2, CATS_PER_BUILDING);
+  var cats = [];
+  for (var ci2 = 0; ci2 < catRows.length; ci2++) {
+    var openCols = [];
+    for (var c2 = 0; c2 < COLS; c2++) if (!building[catRows[ci2]][c2]) openCols.push(c2);
+    if (!openCols.length) continue;
+    cats.push({
+      type: 'cat', row: catRows[ci2],
+      col: openCols[Math.floor(rng() * openCols.length)],
+      alerted: false, variant: cats.length % 3
+    });
+  }
+  return animals.concat(cats);
+}
+// ===== ドローン（たまに来るボーナス。各ビル最大1回・出現率7割） =====
+// 計画：15階〜最上階の少し下のどこかで飛来する（40階建てなら15〜28階）。
+function planDrone(randA, randB, top) {
+  var hi = Math.min(28, (top || TOTAL_FLOORS) - 3);
+  if (hi < 15) hi = 15;
+  return { willCome: randA < 0.7, atFloor: 15 + Math.floor(randB * (hi - 14)) };
+}
+// つかんだ：12〜15階先まで運んでもらう（屋上で頭打ち）。
+function startCarry(s, randVal) {
+  s.carryTo = Math.min(s.topFloor, s.floor + 12 + Math.floor(randVal * 4));
+  s.raised = null;
+  return s.carryTo;
+}
+// 運搬の1階分。到着したら無敵時間を少し付ける。屋上に届いたら救出フェーズへ。
+function droneLift(s) {
+  if (s.carryTo == null) return 'arrived';
+  if (s.floor < s.carryTo) {
+    s.floor++;
+    if (s.floor > s.maxFloor) s.maxFloor = s.floor;
+    s.raised = null;
+  }
+  if (s.floor >= s.topFloor) {
+    s.status = 'rescue'; s.rescueT = 0; s.score = computeScore(s); s.carryTo = null;
+    return 'roof';
+  }
+  if (s.floor >= s.carryTo) {
+    s.carryTo = null;
+    s.grace = Math.max(s.grace, 1.2);
+    return 'arrived';
+  }
+  return 'lifted';
+}
+
+// サルの検知（犬と同じ範囲）。気づいたサルを返す（1匹につき1回だけ）。
+function checkMonkeyAlerts(s) {
+  if (s.status !== 'playing' || !s.animals) return [];
+  var cells = [];
+  for (var r = s.floor + 1; r <= s.floor + 2; r++)
+    for (var c = s.pos; c <= s.pos + 1; c++) cells.push({ row: r, col: c });
+  var newly = [];
+  for (var i = 0; i < s.animals.length; i++) {
+    var a = s.animals[i];
+    if (a.type !== 'monkey' || a.alerted) continue;
+    for (var j = 0; j < cells.length; j++) {
+      if (Math.abs(a.row - cells[j].row) <= 1 && Math.abs(a.col - cells[j].col) <= 1) {
+        a.alerted = true;
+        newly.push(a);
+        break;
+      }
+    }
+  }
+  return newly;
+}
+// サルの気まぐれ：攻撃するかどうか（約55%で攻撃）。
+function monkeyDecide(randVal) { return randVal < 0.55; }
+
+// 犬の検知：プレイヤーの占める2×2（手と体の範囲）が犬の周囲1マスに入ったら吠える。
+// 吠えるのは1匹につき1回だけ。新たに吠えた犬の配列を返す。
+function checkDogAlerts(s) {
+  if (s.status !== 'playing' || !s.animals) return [];
+  var cells = [];
+  for (var r = s.floor + 1; r <= s.floor + 2; r++)
+    for (var c = s.pos; c <= s.pos + 1; c++) cells.push({ row: r, col: c });
+  var newly = [];
+  for (var i = 0; i < s.animals.length; i++) {
+    var a = s.animals[i];
+    if (a.type !== 'dog' || a.alerted) continue;
+    for (var j = 0; j < cells.length; j++) {
+      if (Math.abs(a.row - cells[j].row) <= 1 && Math.abs(a.col - cells[j].col) <= 1) {
+        a.alerted = true;
+        newly.push(a);
+        break;
+      }
+    }
+  }
+  return newly;
+}
+function createGame(seed, stage) {
+  var sd = seed == null ? 1 : seed;
+  var st = stage == null ? 1 : stage;
+  var top = floorsForStage(st);
+  var building = generateBuilding(sd, top);
+  return {
+    status: 'ready',
+    floor: 0,
+    maxFloor: 0,
+    pos: findValidPos(building, 1, 1),
+    raised: null,
+    lives: START_LIVES,
+    grace: 0,
+    cool: 0,
+    stun: 0,
+    score: 0,
+    carryScore: 0,
+    stage: st,
+    topFloor: top,
+    animals: generateAnimals(building, sd, st),
+    building: building,
+    seed: sd,
+    lastCause: null,
+    rescueT: 0
+  };
+}
+// 次のビルへ：スコアは引き継ぎ、残機は+1（上限3）回復する。
+function advanceStage(prev, seed) {
+  var s = createGame(seed, prev.stage + 1);
+  s.carryScore = prev.score;
+  s.lives = Math.min(START_LIVES, prev.lives + 1);
+  refreshScore(s);
+  return s;
+}
+function computeScore(s) {
+  var sc = (s.carryScore || 0) + s.maxFloor * 100;
+  if (s.status === 'cleared') sc += 1000 + s.lives * 500;
+  return sc;
+}
+function refreshScore(s) { s.score = computeScore(s); }
+function startGame(s) {
+  if (s.status === 'ready') { s.status = 'playing'; s.grace = RESPAWN_GRACE_SEC; }
+  return s.status === 'playing';
+}
+function grippedWindows(s) {
+  var baseRow = s.floor + 1;
+  return [
+    { side: 'L', row: baseRow + (s.raised === 'L' ? 1 : 0), col: s.pos },
+    { side: 'R', row: baseRow + (s.raised === 'R' ? 1 : 0), col: s.pos + 1 }
+  ];
+}
+function tapHand(s, side) {
+  if (s.status !== 'playing') return { type: 'ignored' };
+  if (s.stun > 0) return { type: 'stunned', side: side };
+  if (s.cool > 0) return { type: 'too-fast', side: side };
+  // 上がっている手をもう一度押すと、その手を下ろす（進路を変えたいときのキャンセル）
+  if (s.raised === side) {
+    s.raised = null;
+    s.cool = HAND_COOLDOWN_SEC;
+    return { type: 'lowered', side: side };
+  }
+  var targetRow = s.floor + 2;
+  var targetCol = side === 'L' ? s.pos : s.pos + 1;
+  if (!isOpen(s.building, targetRow, targetCol)) {
+    return { type: 'blocked-window', side: side };
+  }
+  s.cool = HAND_COOLDOWN_SEC;
+  if (s.raised === null) {
+    s.raised = side;
+    return { type: 'raised', side: side };
+  }
+  s.raised = null;
+  s.floor += 1;
+  if (s.floor > s.maxFloor) s.maxFloor = s.floor;
+  if (s.floor >= s.topFloor) {
+    // 屋上に到着したら即クリアではなく、ヘリコプター救出フェーズへ。
+    // 上下するヘリの足バー（スキッド）をタイミングよくつかめばクリア。
+    s.status = 'rescue';
+    s.rescueT = 0;
+    refreshScore(s);
+    return { type: 'roof', floor: s.floor };
+  }
+  refreshScore(s);
+  return { type: 'climbed', floor: s.floor };
+}
+// ===== 屋上ヘリ救出 =====
+// バーと「屋上の手の届く位置」との距離（階数単位）。周期的に上下する。
+var HELI_PERIOD_SEC = 2.6;
+var HELI_GAP_MIN = 0.25;
+var HELI_GAP_MAX = 1.15;
+var HELI_GRAB_RANGE = 0.55;   // この距離以内ならつかめる
+var GRAB_COOLDOWN_SEC = 0.35;
+function heliGap(t) {
+  var ph = (t % HELI_PERIOD_SEC) / HELI_PERIOD_SEC;
+  return HELI_GAP_MIN + (HELI_GAP_MAX - HELI_GAP_MIN) * (0.5 - 0.5 * Math.cos(ph * Math.PI * 2));
+}
+function attemptGrab(s) {
+  if (s.status !== 'rescue') return { type: 'ignored' };
+  if (s.cool > 0) return { type: 'too-fast' };
+  s.cool = GRAB_COOLDOWN_SEC;
+  var gap = heliGap(s.rescueT);
+  if (gap <= HELI_GRAB_RANGE) {
+    s.status = 'cleared';
+    refreshScore(s);
+    return { type: 'rescued', gap: gap };
+  }
+  return { type: 'grab-miss', gap: gap };
+}
+function moveSide(s, dir) {
+  if (s.status !== 'playing') return { type: 'ignored' };
+  if (s.stun > 0) return { type: 'stunned' };
+  var np = s.pos + dir;
+  if (np < 0 || np > MAX_POS) return { type: 'blocked-edge' };
+  // 下の両手が移る先の窓（今の行）が開いていること
+  if (!validPos(s.building, s.floor + 1, np)) return { type: 'blocked-window-move' };
+  // 片手が上の窓にかかっているときは、その手の移る先（上の行）も開いていること。
+  // 条件を満たせば、片手を上げたままでも横移動できる。
+  if (s.raised !== null) {
+    var raisedCol = s.raised === 'L' ? np : np + 1;
+    if (!isOpen(s.building, s.floor + 2, raisedCol)) return { type: 'blocked-window-move' };
+  }
+  s.pos = np;
+  return { type: 'moved', pos: s.pos, raised: s.raised };
+}
+function respawnFloor(s) { return Math.floor(s.maxFloor / CHECKPOINT_FLOOR) * CHECKPOINT_FLOOR; }
+function doFall(s, cause) {
+  s.lastCause = cause;
+  s.lives -= 1;
+  s.raised = null;
+  s.cool = 0;
+  s.stun = 0;
+  if (s.lives <= 0) {
+    s.status = 'gameover';
+    refreshScore(s);
+    return { type: 'gameover', cause: cause };
+  }
+  s.floor = respawnFloor(s);
+  s.pos = findValidPos(s.building, s.floor + 1, 1);
+  s.grace = RESPAWN_GRACE_SEC;
+  refreshScore(s);
+  return { type: 'fell', cause: cause, respawn: s.floor };
+}
+function dropOneFloor(s, cause) {
+  s.lastCause = cause;
+  s.raised = null;
+  if (s.floor > 0) s.floor -= 1;
+  s.pos = findValidPos(s.building, s.floor + 1, s.pos);
+  s.grace = Math.max(s.grace, DROP_GRACE_SEC);
+  refreshScore(s);
+  return { type: 'dropped', floor: s.floor, cause: cause };
+}
+function closeWindows(s, closedWindows) {
+  if (s.status !== 'playing') return { type: 'ignored' };
+  var grip = grippedWindows(s);
+  var hitSides = [];
+  for (var i = 0; i < grip.length; i++) {
+    for (var j = 0; j < closedWindows.length; j++) {
+      if (grip[i].row === closedWindows[j].row && grip[i].col === closedWindows[j].col) {
+        hitSides.push(grip[i].side);
+      }
+    }
+  }
+  if (hitSides.length === 0) return { type: 'none' };
+  if (s.grace > 0) return { type: 'grace', sides: hitSides };
+  if (hitSides.length >= 2) return doFall(s, 'both-windows');
+  return dropOneFloor(s, 'window-' + hitSides[0]);
+}
+function applyPot(s, col, dropVal) {
+  if (s.status !== 'playing') return { type: 'ignored' };
+  if (col !== s.pos && col !== s.pos + 1) return { type: 'miss' };
+  if (s.grace > 0) return { type: 'grace' };
+  // 踏ん張り：両手が同じ高さ（安定姿勢）なら落ち物に耐えられる。
+  if (s.raised === null) {
+    s.stun = BRACE_STUN_SEC;
+    return { type: 'braced' };
+  }
+  // 片手が上の窓にかかっている途中は踏ん張れない：落下して残機が1つ減る。
+  return doFall(s, 'pot');
+}
+// 投げ物は「下にいる相手」にだけ投げる。プレイヤーが投げ手の窓より上へ逃げたら投げない。
+
+// 強風：片手を上げている（登りかけ）と、その手が滑って戻り、少しよろける。
+// 両手でつかまっているとき（raised がないとき）は何も起きない。
+var WIND_STUN_SEC = 0.8;
+function windSlip(s) {
+  if (s.status !== 'playing' || s.raised === null) return { type: 'none' };
+  var side = s.raised;
+  s.raised = null;
+  s.stun = Math.max(s.stun, WIND_STUN_SEC);
+  s.cool = HAND_COOLDOWN_SEC;
+  return { type: 'wind-slip', side: side };
+}
+// カラス：当たるとよろけるだけ。落下・残機減なし。
+// 両手でつかまっていればその場でよろけ、片手を上げている途中はその手が滑って戻る。
+var CROW_STUN_SEC = 0.8;
+function crowHit(s) {
+  if (s.status !== 'playing') return { type: 'ignored' };
+  if (s.grace > 0) return { type: 'grace' };
+  if (s.raised === null) {
+    s.stun = Math.max(s.stun, BRACE_STUN_SEC);
+    return { type: 'crow-stumble' };
+  }
+  var side = s.raised;
+  s.raised = null;
+  s.stun = Math.max(s.stun, CROW_STUN_SEC);
+  s.cool = HAND_COOLDOWN_SEC;
+  return { type: 'crow-slip', side: side };
+}
+function canThrowAt(s, srcRow) {
+  return s.floor < srcRow;
+}
+// 高さによる難易度（仮置き）
+// 窓は一気に閉まらず、1/4ずつ段階的に閉まる。完全に閉まった時点で初めて効果が出る。
+var WINDOW_CLOSE_MS_LOW = 1800;   // 20階まで：全閉まで1.8秒（1段=0.45秒）
+var WINDOW_CLOSE_MS_HIGH = 1500;  // 21階から：全閉まで1.5秒（1段=0.375秒）
+function windowCloseMs(floor, stage) {
+  var baseMs = floor >= HARD_FLOOR ? WINDOW_CLOSE_MS_HIGH : WINDOW_CLOSE_MS_LOW;
+  if (!stage || stage <= 1) return baseMs;
+  // ビルが上がるごとに少しだけ速く（最大で約0.78倍まで）
+  return Math.round(baseMs * Math.max(0.78, 1 - 0.055 * (stage - 1)));
+}
+function threatWarnMs(floor, stage) { return windowCloseMs(floor, stage); }
+// 経過時間から「何段閉まったか」0..4 を返す（4で全閉＝判定タイミング）
+function windowCloseStage(elapsedMs, floor, stage) {
+  if (elapsedMs <= 0) return 0;
+  var step = windowCloseMs(floor, stage) / 4;
+  return Math.min(4, Math.floor(elapsedMs / step));
+}
+// 植木鉢の予告：住民が顔を出す時間＋鉢を抱えて揺れる時間
+var POT_FACE_MS = 900;
+var POT_HOLD_MS = 600;
+function potWarnMs() { return POT_FACE_MS + POT_HOLD_MS; }
+function potSpeed(floor) { return floor >= HARD_FLOOR ? 9 : 7; }
+function potCount(floor, rndVal, top) { return floor >= (top || TOTAL_FLOORS) - 9 && rndVal < 0.5 ? 2 : 1; }
+function tickTimers(s, dtSec) {
+  if (s.grace > 0) s.grace = Math.max(0, s.grace - dtSec);
+  if (s.cool > 0) s.cool = Math.max(0, s.cool - dtSec);
+  if (s.stun > 0) s.stun = Math.max(0, s.stun - dtSec);
+  if (s.status === 'rescue') s.rescueT += dtSec;
+}
+function tickGrace(s, dtSec) { tickTimers(s, dtSec); }
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    TOTAL_FLOORS: TOTAL_FLOORS, COLS: COLS, MAX_POS: MAX_POS,
+    CHECKPOINT_FLOOR: CHECKPOINT_FLOOR, START_LIVES: START_LIVES,
+    RESPAWN_GRACE_SEC: RESPAWN_GRACE_SEC, HAND_COOLDOWN_SEC: HAND_COOLDOWN_SEC,
+    BRACE_STUN_SEC: BRACE_STUN_SEC,
+    HARD_FLOOR: HARD_FLOOR, floorsForStage: floorsForStage,
+    createGame: createGame, computeScore: computeScore, startGame: startGame,
+    grippedWindows: grippedWindows, tapHand: tapHand, moveSide: moveSide,
+    respawnFloor: respawnFloor, doFall: doFall, dropOneFloor: dropOneFloor,
+    closeWindows: closeWindows, applyPot: applyPot, windSlip: windSlip, crowHit: crowHit, tickGrace: tickGrace, tickTimers: tickTimers,
+    isOpen: isOpen, validPos: validPos, findValidPos: findValidPos,
+    canReachRoof: canReachRoof, generateBuilding: generateBuilding,
+    attemptGrab: attemptGrab, heliGap: heliGap,
+    HELI_PERIOD_SEC: HELI_PERIOD_SEC, HELI_GRAB_RANGE: HELI_GRAB_RANGE, GRAB_COOLDOWN_SEC: GRAB_COOLDOWN_SEC,
+    canThrowAt: canThrowAt, generateAnimals: generateAnimals, advanceStage: advanceStage, CATS_PER_BUILDING: CATS_PER_BUILDING,
+    checkDogAlerts: checkDogAlerts, DOGS_PER_BUILDING: DOGS_PER_BUILDING,
+    planDrone: planDrone, startCarry: startCarry, droneLift: droneLift,
+    checkMonkeyAlerts: checkMonkeyAlerts, monkeyDecide: monkeyDecide, MONKEYS_PER_BUILDING: MONKEYS_PER_BUILDING,
+    threatWarnMs: threatWarnMs, potSpeed: potSpeed, potCount: potCount,
+    windowCloseMs: windowCloseMs, windowCloseStage: windowCloseStage,
+    POT_FACE_MS: POT_FACE_MS, POT_HOLD_MS: POT_HOLD_MS, potWarnMs: potWarnMs
+  };
+}
+// === CORE END ===
+</script>
+
+<script>
+(function () {
+  var VIEW_ROWS = 8;
+  var state = createGame(20261108);
+  var buildingEl = document.getElementById('building');
+  var charSvg = document.getElementById('charSvg');
+  var potEls = [document.getElementById('potEl0'), document.getElementById('potEl1')];
+  var msgEl = document.getElementById('msg');
+  var hudFloor = document.getElementById('hudFloor');
+  var hudStage = document.getElementById('hudStage');
+  var hudScore = document.getElementById('hudScore');
+  var hudLives = document.getElementById('hudLives');
+  var btnMain = document.getElementById('btnMain');
+  var endOverlay = document.getElementById('endOverlay');
+  var resetOverlay = document.getElementById('resetOverlay');
+  var closedCells = {};
+  var threat = null;      // {targets:[{row,col}], until}
+  var nextThreatAt = 0;
+  var pots = [];          // [{col,row,face,phase(face|hold|fall),faceUntil,holdUntil,passed}]
+  var nextPotAt = 0;
+  var wind = { phase: 'none', until: 0, nextAt: 0, tickAt: 0 };
+  var windFactor = 1;
+  var cloudClock = 0, lastCloudMs = 0;
+  var throws = [];        // 住人の投げ物 [{x0,y0,x1,startAt,dur,emoji}]
+  var throwQueue = [];    // 投げる予定 [{at,dog}]
+  var barkAt = null;      // {a,until,text} 吹き出し（犬のワン！／サルのキー！）
+  var monkeyAnims = {};   // サルの演出 {key:{start,attack}}
+  var dogAnims = {};      // 犬の演出タイムライン {key:{start,ownerShown}} 吠えた→隠れる→主人と登場→寝る
+  var throwEls = [document.getElementById('throwEl0'), document.getElementById('throwEl1'), document.getElementById('throwEl2')];
+  var barkEl = document.getElementById('barkEl');
+  var crows = [];         // 横切るカラス [{x,rowF,dir,speed,ph}]
+  var nextCrowAt = 0;
+  var crowEls = [document.getElementById('crowEl0'), document.getElementById('crowEl1')];
+  var gondolaEl = document.getElementById('gondola');
+  var droneEl = document.getElementById('drone');
+  var drone = { phase: 'none', xF: 0, rowF: 0, until: 0, liftAcc: 0, plan: null, used: false };
+  var msgTimer = null;
+  var lastFastMsgAt = 0;
+
+  // ===== 音楽・効果音（WebAudio合成。音声ファイルは使わない） =====
+  var soundOn = true;
+  try { soundOn = localStorage.getItem('skyclimber_sound') !== 'off'; } catch (e) { /* 保存できない環境では既定オン */ }
+  var actx = null, masterGain = null, musicTimer = null, musicStep = 0, nextNoteAt = 0, noiseBuf = null;
+  function ensureAudio() {
+    if (!soundOn) return;
+    var AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return;
+    if (!actx) {
+      actx = new AC();
+      masterGain = actx.createGain();
+      masterGain.gain.value = 0.42;
+      masterGain.connect(actx.destination);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.3, actx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === 'suspended') actx.resume();
+  }
+  function tone(midi, at, dur, type, vol, glideToMidi) {
+    if (!actx || !soundOn) return;
+    var o = actx.createOscillator(), g = actx.createGain();
+    var f = 440 * Math.pow(2, (midi - 69) / 12);
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(f, at);
+    if (glideToMidi) o.frequency.exponentialRampToValueAtTime(440 * Math.pow(2, (glideToMidi - 69) / 12), at + dur);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+  function noise(at, dur, vol, freqFrom, freqTo) {
+    if (!actx || !soundOn) return;
+    var src = actx.createBufferSource(); src.buffer = noiseBuf;
+    var flt = actx.createBiquadFilter(); flt.type = 'bandpass'; flt.Q.value = 0.9;
+    flt.frequency.setValueAtTime(freqFrom, at);
+    flt.frequency.exponentialRampToValueAtTime(Math.max(60, freqTo), at + dur);
+    var g = actx.createGain();
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    src.connect(flt); flt.connect(g); g.connect(masterGain);
+    src.start(at); src.stop(at + dur + 0.05);
+  }
+  function nowT() { return actx ? actx.currentTime : 0; }
+  // BGM：明るい登り調子のオリジナル旋律（C–F–C–G、8分音符×32ステップでループ）
+  var BPM = 138, STEP_DUR = 60 / BPM / 2;
+  var BGM_BASS = [48, null, null, null, 55, null, null, null, 53, null, null, null, 60, null, null, null, 48, null, null, null, 55, null, null, null, 55, null, null, null, 59, null, null, null];
+  var BGM_MEL = [76, null, 79, null, 81, 79, 76, null, 77, null, 81, null, 84, 81, 77, null, 76, null, 79, null, 81, 79, 76, 74, 74, null, 79, null, 83, 79, 74, null];
+  var BGM_CHORD = { 0: [60, 64, 67], 8: [65, 69, 72], 16: [60, 64, 67], 24: [67, 71, 74] };
+  function scheduleStep(stepIdx, at) {
+    var s = stepIdx % 32;
+    if (BGM_BASS[s]) tone(BGM_BASS[s], at, STEP_DUR * 1.8, 'triangle', 0.13);
+    if (BGM_MEL[s]) tone(BGM_MEL[s], at, STEP_DUR * 1.6, 'square', 0.045);
+    if (BGM_CHORD[s]) BGM_CHORD[s].forEach(function (n) { tone(n, at, STEP_DUR * 3.2, 'triangle', 0.035); });
+    if (s % 8 === 4) noise(at, 0.05, 0.015, 6000, 5000); // 軽いハット風
+  }
+  function startMusic() {
+    ensureAudio();
+    if (!actx || !soundOn || musicTimer) return;
+    musicStep = 0;
+    nextNoteAt = actx.currentTime + 0.06;
+    musicTimer = setInterval(function () {
+      if (!actx) return;
+      while (nextNoteAt < actx.currentTime + 0.14) {
+        scheduleStep(musicStep, nextNoteAt);
+        nextNoteAt += STEP_DUR;
+        musicStep++;
+      }
+    }, 42);
+  }
+  function stopMusic() {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  }
+  var sfx = {
+    raise: function () { tone(76, nowT(), 0.09, 'square', 0.06); },
+    climbed: function () { var t = nowT(); tone(79, t, 0.09, 'square', 0.06); tone(84, t + 0.07, 0.12, 'square', 0.06); },
+    lowered: function () { tone(71, nowT(), 0.09, 'square', 0.05); },
+    move: function () { tone(64, nowT(), 0.08, 'triangle', 0.07, 67); },
+    blocked: function () { tone(45, nowT(), 0.11, 'sawtooth', 0.05); },
+    tick: function () { tone(88, nowT(), 0.04, 'square', 0.03); },
+    warn: function () { var t = nowT(); tone(92, t, 0.06, 'square', 0.035); tone(92, t + 0.11, 0.06, 'square', 0.035); },
+    potFall: function () { noise(nowT(), 0.22, 0.05, 2400, 500); },
+    braced: function () { var t = nowT(); noise(t, 0.16, 0.16, 3000, 300); tone(40, t, 0.18, 'sine', 0.16, 33); },
+    bark: function () { var t = nowT(); [0, 0.15].forEach(function (o) { tone(57, t + o, 0.08, 'sawtooth', 0.07, 45); noise(t + o, 0.05, 0.045, 1200, 500); }); },
+    caw: function () { var t = nowT(); tone(88, t, 0.16, 'sawtooth', 0.045, 55); noise(t, 0.12, 0.04, 2500, 700); tone(82, t + 0.24, 0.14, 'sawtooth', 0.035, 52); },
+    shrike: function () { var t = nowT(); [98, 92].forEach(function (m, i) { tone(m, t + i * 0.13, 0.1, 'square', 0.05, m - 10); }); },
+    drone: function () { var t = nowT(); [72, 76, 79].forEach(function (m, i) { tone(m, t + i * 0.09, 0.1, 'square', 0.04); }); },
+    dropped: function () { tone(67, nowT(), 0.22, 'triangle', 0.09, 55); },
+    slide: function () { var t = nowT(); tone(72, t, 0.38, 'triangle', 0.09, 50); noise(t, 0.3, 0.04, 1800, 500); },
+    fell: function () { var t = nowT(); tone(76, t, 0.5, 'sawtooth', 0.07, 40); noise(t + 0.42, 0.2, 0.1, 900, 200); },
+    roof: function () { var t = nowT(); [79, 84, 88].forEach(function (n, i) { tone(n, t + i * 0.09, 0.16, 'square', 0.055); }); },
+    whoosh: function () { noise(nowT(), 0.18, 0.06, 500, 2600); },
+    clear: function () { var t = nowT(); [72, 76, 79, 84, 79, 84].forEach(function (n, i) { tone(n, t + i * 0.11, 0.22, 'square', 0.06); }); },
+    over: function () { var t = nowT(); [64, 62, 60, 55].forEach(function (n, i) { tone(n, t + i * 0.16, 0.24, 'triangle', 0.08); }); }
+  };
+
+  function setMsg(text, holdMs) {
+    msgEl.textContent = text;
+    if (msgTimer) { clearTimeout(msgTimer); msgTimer = null; }
+    if (holdMs) {
+      msgTimer = setTimeout(function () {
+        if (state.status === 'playing' || state.status === 'rescue') setMsg(defaultMsg());
+      }, holdMs);
+    }
+  }
+  function defaultMsg() {
+    if (state.status === 'rescue') return 'ヘリのバーが下りてきたら ✋ ボタンでつかまれ！';
+    if (state.grace > 0) return '今は安全！その間に登ろう';
+    if (state.raised) return (state.raised === 'L' ? '右手' : '左手') + 'を上げよう！（同じ手で下ろせる）';
+    return '交互に登ろう！濃い✕の窓は手がかけられないよ';
+  }
+  function key(row, col) { return row + ',' + col; }
+
+  // ===== カメラ（表示階）のなめらかスクロール／救出フェーズの共有状態 =====
+  var bInner = document.getElementById('bInner');
+  var progFill = document.getElementById('progFill');
+  var progReach = document.getElementById('progReach');
+  var progMark = document.getElementById('pmark');
+  var progNum = document.getElementById('pnum');
+  var heliEl = document.getElementById('heli');
+  var INNER_OFF = 120;              // #bInner の上下のはみ出し量（CSSと一致させる）
+  var dispFloor = 0;                // カメラが今見せている階（小数）。state.floor へなめらかに追う
+  var lastRenderMs = 0;
+  var lastProgPct = -1;
+  var grabAnimUntil = 0;            // つかみ動作の見た目を続ける時刻
+  var rescuedAt = 0;                // 救出が決まった時刻（0=まだ）
+  var rescueMsgLockUntil = 0;       // 救出中の案内文を上書きしない時刻
+  function rowYOf(row, viewH, rowH) { return viewH - (row - dispFloor + 0.5) * rowH; }
+  function barRowFloat(nowMs) {
+    var r = state.topFloor + 1 + heliGap(state.rescueT);
+    if (rescuedAt) {
+      var p = Math.min(1, (nowMs - rescuedAt) / 1500);
+      r += p * p * 5;               // 救出後はヘリが上昇していく
+    }
+    return r;
+  }
+
+  // ===== 窓の犬（ビル3から。近づくと吠えて主人を呼びに行き、連れて戻ってくる） =====
+  // 演出の段階：normal（通常）→ bark（吠えた瞬間）→ hidden（主人を呼びに隠れる）
+  // → owner（主人と一緒に登場、この間に物を投げる）→ spent（寝る）
+  function dogPhase(a, now) {
+    if (!a.alerted) return 'normal';
+    var an = dogAnims[key(a.row, a.col)];
+    if (!an) return 'spent';
+    var t = now - an.start;
+    if (t < 250) return 'bark';
+    if (t < 2000) return 'hidden';
+    if (t < 4300) return 'owner';
+    return 'spent';
+  }
+  function dogSvgFor(a, phase) {
+    if (phase === 'hidden') return '<span style="font-size:14px;opacity:.55">💨</span>';
+    var pc = state.pos + 0.5, pr = state.floor + 1.5;
+    var dx = Math.max(-1.6, Math.min(1.6, (pc - a.col) * 1.1));
+    var dy = Math.max(-1.1, Math.min(1.3, (pr - a.row) * 0.8));
+    var cols = [['#e8cf9f', '#7a4a21'], ['#e8e4da', '#3c4148']][a.variant % 2];
+    var eyes = phase === 'spent'
+      ? '<path d="M12.5 15 q2.8 -2.4 5.6 0 M21.9 15 q2.8 -2.4 5.6 0" stroke="#4a3a28" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="' + (15.1 + dx) + '" cy="' + (14.6 + dy) + '" r="1.8" fill="#26221f"/><circle cx="' + (24.9 + dx) + '" cy="' + (14.6 + dy) + '" r="1.8" fill="#26221f"/>';
+    var inner =
+      '<ellipse cx="8" cy="13" rx="4.2" ry="8" fill="' + cols[1] + '" transform="rotate(14 8 13)"/>' +
+      '<ellipse cx="32" cy="13" rx="4.2" ry="8" fill="' + cols[1] + '" transform="rotate(-14 32 13)"/>' +
+      '<circle cx="20" cy="15" r="10" fill="' + cols[0] + '"/>' +
+      eyes +
+      '<ellipse cx="20" cy="20" rx="5.6" ry="4" fill="#f7ecd2"/>' +
+      '<circle cx="20" cy="18.4" r="2.1" fill="#333"/>' +
+      '<path d="M20 20.5 q0 2 -2.4 2.6 M20 20.5 q0 2 2.4 2.6" stroke="#8a6a45" stroke-width="1" fill="none"/>';
+    if (phase === 'owner') {
+      var faces = ['👵', '👴', '🧓', '👩', '👨'];
+      var face = faces[Math.abs(a.row * 3 + a.col) % faces.length];
+      return '<svg class="cat dog" viewBox="0 0 40 26"><g transform="translate(-6,2) scale(0.85)">' + inner + '</g>' +
+        '<text x="26" y="22" font-size="15">' + face + '</text></svg>';
+    }
+    return '<svg class="cat dog" viewBox="0 0 40 26">' + inner +
+      (phase === 'spent' ? '<text x="29" y="9" font-size="9">💤</text>' : '') +
+      '</svg>';
+  }
+
+  // ===== 窓のサル（ビル4から。気づいて、攻撃したりしなかったりする） =====
+  // 演出の段階：normal → noticed（キー！と鳴く）→ acting（投げる／頭をかく）→ spent（バナナ）
+  function monkeyPhase(a, now) {
+    if (!a.alerted) return 'normal';
+    var an = monkeyAnims[key(a.row, a.col)];
+    if (!an) return 'spent';
+    var t = now - an.start;
+    if (t < 600) return 'noticed';
+    if (t < 2300) return 'acting';
+    return 'spent';
+  }
+  function monkeySvgFor(a, phase) {
+    var pc = state.pos + 0.5, pr = state.floor + 1.5;
+    var dx = Math.max(-1.6, Math.min(1.6, (pc - a.col) * 1.1));
+    var dy = Math.max(-1.1, Math.min(1.3, (pr - a.row) * 0.8));
+    var eyes;
+    if (phase === 'noticed') {
+      eyes = '<circle cx="15.1" cy="13.6" r="2.3" fill="#26221f"/><circle cx="24.9" cy="13.6" r="2.3" fill="#26221f"/>' +
+        '<ellipse cx="20" cy="19.5" rx="2.6" ry="3" fill="#5a3a20"/>';
+    } else if (phase === 'spent') {
+      eyes = '<path d="M12.5 14 q2.8 -2.4 5.6 0 M21.9 14 q2.8 -2.4 5.6 0" stroke="#4a3a28" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+        '<path d="M16.5 19.5 q3.5 2.4 7 0" stroke="#8a6a45" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    } else {
+      eyes = '<circle cx="' + (15.1 + dx) + '" cy="' + (13.8 + dy) + '" r="1.8" fill="#26221f"/><circle cx="' + (24.9 + dx) + '" cy="' + (13.8 + dy) + '" r="1.8" fill="#26221f"/>' +
+        '<path d="M16.5 19.5 q3.5 2.4 7 0" stroke="#8a6a45" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    }
+    var extra = '';
+    if (phase === 'acting') {
+      var an2 = monkeyAnims[key(a.row, a.col)];
+      extra = an2 && an2.attack
+        ? '<text x="30" y="10" font-size="11">💢</text>'
+        : '<text x="29" y="10" font-size="11">❓</text>';
+    }
+    if (phase === 'spent') extra = '<text x="28" y="24" font-size="10">🍌</text>';
+    return '<svg class="cat monkey" viewBox="0 0 40 26">' +
+      '<circle cx="6.5" cy="13" r="4" fill="#a9743f"/><circle cx="6.5" cy="13" r="2" fill="#e8c39a"/>' +
+      '<circle cx="33.5" cy="13" r="4" fill="#a9743f"/><circle cx="33.5" cy="13" r="2" fill="#e8c39a"/>' +
+      '<circle cx="20" cy="14" r="10.5" fill="#b57f47"/>' +
+      '<ellipse cx="20" cy="16.5" rx="7.6" ry="6.4" fill="#eecfa5"/>' +
+      '<ellipse cx="20" cy="9.6" rx="5.6" ry="3.4" fill="#eecfa5"/>' +
+      eyes + extra +
+      '</svg>';
+  }
+
+  // ===== 窓の猫（ビル2から。何もしないが、瞳がプレイヤーを追う） =====
+  function catSvgFor(a) {
+    var pc = state.pos + 0.5, pr = state.floor + 1.5;
+    var dx = Math.max(-1.8, Math.min(1.8, (pc - a.col) * 1.2));
+    var dy = Math.max(-1.2, Math.min(1.4, (pr - a.row) * 0.9));
+    var cols = [['#e8a34c', '#26221f'], ['#3c4148', '#ffd83d'], ['#e8e4da', '#26221f']][a.variant % 3];
+    return '<svg class="cat" viewBox="0 0 40 26">' +
+      '<path class="cattail" d="M32 23 q8 -1 7 -10" stroke="' + cols[0] + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<polygon points="10,11 13,2 18,8" fill="' + cols[0] + '"/>' +
+      '<polygon points="30,11 27,2 22,8" fill="' + cols[0] + '"/>' +
+      '<ellipse cx="20" cy="25" rx="11" ry="5.5" fill="' + cols[0] + '"/>' +
+      '<circle cx="20" cy="16" r="9.5" fill="' + cols[0] + '"/>' +
+      '<circle cx="' + (16.5 + dx) + '" cy="' + (15 + dy) + '" r="1.7" fill="' + cols[1] + '"/>' +
+      '<circle cx="' + (23.5 + dx) + '" cy="' + (15 + dy) + '" r="1.7" fill="' + cols[1] + '"/>' +
+      '<path d="M18.8 19.4 h2.4 l-1.2 1.4 z" fill="#e88"/>' +
+      '<path d="M4 17 l7 1 M5 21 l6 -0.5 M36 17 l-7 1 M35 21 l-6 -0.5" stroke="rgba(60,40,20,.4)" stroke-width="0.8" fill="none"/>' +
+      '</svg>';
+  }
+
+  // ===== ビルごとの色テーマ（昼→夕方→夜→朝…） =====
+  var appEl = document.getElementById('app');
+  var THEMES = [
+    { sky: 'linear-gradient(#79a6d8 0%, #a8c8e8 55%, #cfe3f5 100%)', skyTop: '#79a6d8', wall: '#b98a5e', wall2: '#a97a50' },
+    { sky: 'linear-gradient(#5a4a86 0%, #c96f4a 55%, #f2b880 100%)', skyTop: '#5a4a86', wall: '#c08552', wall2: '#ad7343' },
+    { sky: 'linear-gradient(#16294d 0%, #33507e 55%, #5d84a6 100%)', skyTop: '#16294d', wall: '#a87a52', wall2: '#96683f' },
+    { sky: 'linear-gradient(#3a6ea8 0%, #8fc3e8 55%, #ffe9b8 100%)', skyTop: '#3a6ea8', wall: '#bd8f63', wall2: '#ab7d50' }
+  ];
+  var appliedThemeStage = 0;
+  function applyTheme(stage) {
+    if (stage === appliedThemeStage) return;
+    appliedThemeStage = stage;
+    var t = THEMES[(stage - 1) % THEMES.length];
+    appEl.style.background = t.sky;
+    buildingEl.style.background = t.wall;
+    bInner.style.background = 'repeating-linear-gradient(' + t.wall + ' 0 34px, ' + t.wall2 + ' 34px 36px)';
+  }
+
+  // ===== 雲（視差スクロール） =====
+  var cloudDefs = [];
+  function buildClouds() {
+    var bg = document.getElementById('clouds'), fg = document.getElementById('fgClouds');
+    var defs = [
+      { fg: false, w: 74, h: 20, seed: 0.13, seedX: 0.05, sp: 0.011, f: 0.35, op: 0.92 },
+      { fg: false, w: 96, h: 24, seed: 0.47, seedX: 0.55, sp: 0.014, f: 0.5, op: 1, white: true },
+      { fg: false, w: 60, h: 16, seed: 0.71, seedX: 0.3, sp: 0.009, f: 0.28, op: 0.88 },
+      { fg: false, w: 84, h: 22, seed: 0.9, seedX: 0.8, sp: 0.012, f: 0.42, op: 1, white: true },
+      { fg: true, w: 120, h: 30, seed: 0.3, seedX: 0.15, sp: 0.03, f: 1.35, op: 0.5 },
+      { fg: true, w: 150, h: 36, seed: 0.62, seedX: 0.65, sp: 0.037, f: 1.6, op: 0.45 }
+    ];
+    defs.forEach(function (d) {
+      var el = document.createElement('div');
+      el.className = d.white ? 'cloud white' : 'cloud';
+      el.style.width = d.w + 'px'; el.style.height = d.h + 'px';
+      el.style.left = '0px'; el.style.opacity = d.op;
+      (d.fg ? fg : bg).appendChild(el);
+      d.el = el;
+      cloudDefs.push(d);
+    });
+  }
+  function drawClouds(nowMs, viewH, rowH, viewW) {
+    if (!lastCloudMs) lastCloudMs = nowMs;
+    cloudClock += Math.min(250, nowMs - lastCloudMs) * windFactor;
+    lastCloudMs = nowMs;
+    var spanY = viewH + 220;
+    var spanX = viewW + 340;
+    for (var i = 0; i < cloudDefs.length; i++) {
+      var d = cloudDefs[i];
+      // 雲自身の動きは風で横へ（窓とほぼ平行に左右へ流れる）。縦は登る視差だけに連動する。
+      var y = ((d.seed * spanY + dispFloor * rowH * d.f) % spanY) - 110;
+      var x = ((d.seedX * spanX + cloudClock * d.sp) % spanX) - 170;
+      d.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    }
+  }
+  // 強風の予告・本番で舞う葉っぱ
+  function spawnLeaves(n, durBase) {
+    var view = document.getElementById('view');
+    var W = view.clientWidth, H = view.clientHeight;
+    for (var i = 0; i < n; i++) {
+      var lf = document.createElement('div');
+      lf.className = 'leaf';
+      lf.textContent = '🍃';
+      lf.style.top = Math.round(Math.random() * Math.max(40, H - 70)) + 'px';
+      view.appendChild(lf);
+      var dur = durBase * (0.75 + Math.random() * 0.5);
+      var dy = Math.round(Math.random() * 40 - 20);
+      if (lf.animate) {
+        var an = lf.animate([
+          { transform: 'translate(-40px,0) rotate(0deg)', opacity: 0 },
+          { transform: 'translate(' + Math.round(W * 0.2) + 'px,' + dy + 'px) rotate(140deg)', opacity: 1, offset: 0.25 },
+          { transform: 'translate(' + (W + 50) + 'px,' + dy * 2 + 'px) rotate(420deg)', opacity: 0.9 }
+        ], { duration: dur, easing: 'linear' });
+        (function (el, a) { a.finished.then(function () { el.remove(); }, function () { el.remove(); }); })(lf, an);
+      } else {
+        (function (el, ms) { setTimeout(function () { el.remove(); }, ms); })(lf, dur);
+      }
+    }
+  }
+
+  // ===== 窓拭きゴンドラ（ビル3から。横2枚幅。拭いては1階ずつ上下し、たまに横へずれる） =====
+  var gondola = null;       // {colF, rowF, dir, phase, phaseUntil, targetRow, targetCol, cellRow, cellCol, sparkUntil}
+  var gondolaPrev = null;   // 塞いでいる2セルの元の値 [{row,col,val}]
+  function makeGondola(stage) {
+    if (!stage || stage < 3) return null;
+    return { colF: 1 + ((stage * 7) % 3), rowF: 30, dir: -1, phase: 'wipe', phaseUntil: 0, targetRow: 30, targetCol: 0, cellRow: -1, cellCol: -1, sparkUntil: 0 };
+  }
+  function playerOccupies(row, col) {
+    var f = state.floor;
+    if (state.raised === null) return row === f + 1 && (col === state.pos || col === state.pos + 1);
+    var lowCol = state.raised === 'L' ? state.pos + 1 : state.pos;
+    var highCol = state.raised === 'L' ? state.pos : state.pos + 1;
+    return (row === f + 1 && col === lowCol) || (row === f + 2 && col === highCol);
+  }
+  function gondolaPairBlocked(row, leftCol) {
+    return playerOccupies(row, leftCol) || playerOccupies(row, leftCol + 1);
+  }
+  function syncGondolaCells(g) {
+    var row = Math.round(g.rowF), leftCol = Math.round(g.colF);
+    if (row === g.cellRow && leftCol === g.cellCol) return;
+    if (gondolaPrev) {
+      for (var i = 0; i < gondolaPrev.length; i++) state.building[gondolaPrev[i].row][gondolaPrev[i].col] = gondolaPrev[i].val;
+    }
+    gondolaPrev = [
+      { row: row, col: leftCol, val: state.building[row][leftCol] },
+      { row: row, col: leftCol + 1, val: state.building[row][leftCol + 1] }
+    ];
+    state.building[row][leftCol] = true;
+    state.building[row][leftCol + 1] = true;
+    g.cellRow = row; g.cellCol = leftCol;
+    lastGridKey = '';
+  }
+  function updateGondola(now, dt) {
+    if (!gondola) return;
+    var g = gondola;
+    if (state.status !== 'playing' || drone.phase === 'carry') return;
+    syncGondolaCells(g);
+    if (g.phase === 'wipe') {
+      if (g.phaseUntil === 0) g.phaseUntil = now + 1700;
+      if (now >= g.phaseUntil) {
+        g.sparkUntil = now + 700;   // 拭き終わってピカッ
+        var canL = g.colF > 0.01, canR = g.colF < 2.99;
+        if (Math.random() < 0.18 && (canL || canR)) {
+          var dirC = (canL && canR) ? (Math.random() < 0.5 ? -1 : 1) : (canL ? -1 : 1);
+          g.targetCol = Math.round(g.colF) + dirC;
+          g.phase = 'shift';
+        } else {
+          var nr = Math.round(g.rowF) + g.dir;
+          if (nr <= 6) { nr = 6; g.dir = 1; }
+          if (nr >= 34) { nr = 34; g.dir = -1; }
+          g.targetRow = nr;
+          g.phase = 'move';
+        }
+      }
+    } else if (g.phase === 'move') {
+      var stepM = dt * 0.85;
+      var candR = Math.abs(g.targetRow - g.rowF) <= stepM ? g.targetRow : g.rowF + Math.sign(g.targetRow - g.rowF) * stepM;
+      var candCellR = Math.round(candR);
+      if (candCellR !== g.cellRow && gondolaPairBlocked(candCellR, Math.round(g.colF))) return; // プレイヤーがいる間は待つ
+      g.rowF = candR;
+      syncGondolaCells(g);
+      if (g.rowF === g.targetRow) { g.phase = 'wipe'; g.phaseUntil = now + 1700; }
+    } else if (g.phase === 'shift') {
+      var stepS = dt * 1.3;
+      var candC = Math.abs(g.targetCol - g.colF) <= stepS ? g.targetCol : g.colF + Math.sign(g.targetCol - g.colF) * stepS;
+      var candCellC = Math.round(candC);
+      if (candCellC !== g.cellCol && gondolaPairBlocked(Math.round(g.rowF), candCellC)) return;
+      g.colF = candC;
+      syncGondolaCells(g);
+      if (g.colF === g.targetCol) { g.phase = 'wipe'; g.phaseUntil = now + 1700; }
+    }
+  }
+
+  function drawHeli(nowMs, viewH, rowH, colW, bLeft) {
+    if (state.status === 'rescue' || rescuedAt) {
+      heliEl.style.display = 'block';
+      var by = rowYOf(barRowFloat(nowMs), viewH, rowH);
+      var cx = bLeft + (state.pos + 1) * colW + Math.sin(state.rescueT * 1.4) * 7;
+      heliEl.style.transform = 'translate(' + (cx - 120) + 'px,' + (by - 116) + 'px)';
+      var inRange = !rescuedAt && heliGap(state.rescueT) <= HELI_GRAB_RANGE;
+      heliEl.classList.toggle('inrange', !!inRange);
+      if (!rescuedAt && nowMs > rescueMsgLockUntil) {
+        var txt = inRange ? 'いま！バーが近い！✋ボタンでつかまれ！' : 'ヘリのバーが下りてきたら ✋ ボタンでつかまれ！';
+        if (msgEl.textContent !== txt) msgEl.textContent = txt;
+      }
+    } else {
+      heliEl.style.display = 'none';
+    }
+  }
+
+  // ===== 主人公キャラクター（SVGで描く登りアニメーション） =====
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var charParts = null;
+  var dispL = null, dispR = null, dispFL = null, dispFR = null;
+  var lastCharMs = 0, lastFloorChar = 0, pullStartAt = 0;
+  var lastRaisedChar = null, stepStartAt = 0, stepSide = null;
+  var dust = [];        // 土ぼこり {x,y,vx,vy,birth}
+  var wasRescued = false;
+  function makeEl(name, attrs) {
+    var el = document.createElementNS(SVGNS, name);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    charSvg.appendChild(el);
+    return el;
+  }
+  function buildChar() {
+    var P = {};
+    P.dust = [];
+    for (var i = 0; i < 26; i++) P.dust.push(makeEl('circle', { r: 3, fill: '#d8c3a5', opacity: 0 }));
+    // リュック（背面）：本体＋フラップの線＋ポケット
+    P.pack = makeEl('rect', { rx: 6, fill: '#7a4a21', stroke: '#5d3717', 'stroke-width': 1 });
+    P.packFlap = makeEl('line', { stroke: '#5d3717', 'stroke-width': 1.4 });
+    P.packPocket = makeEl('rect', { rx: 3, fill: '#8a5a2b', stroke: '#5d3717', 'stroke-width': 1 });
+    // 脚：太もも＋すねの2分割（太さに変化をつける）
+    P.legL1 = makeEl('polyline', { fill: 'none', stroke: '#2e4a73', 'stroke-width': 8.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    P.legL2 = makeEl('polyline', { fill: 'none', stroke: '#33517c', 'stroke-width': 6.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    P.legR1 = makeEl('polyline', { fill: 'none', stroke: '#2e4a73', 'stroke-width': 8.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    P.legR2 = makeEl('polyline', { fill: 'none', stroke: '#33517c', 'stroke-width': 6.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    // 靴：爪先の丸みとソール
+    P.shoeL = makeEl('path', { fill: '#26221f', stroke: '#101010', 'stroke-width': 0.8 });
+    P.shoeR = makeEl('path', { fill: '#26221f', stroke: '#101010', 'stroke-width': 0.8 });
+    P.soleL = makeEl('rect', { rx: 1.6, fill: '#4d4d4d' });
+    P.soleR = makeEl('rect', { rx: 1.6, fill: '#4d4d4d' });
+    // 胴体：肩の傾斜とウエストのある形＋陰影＋襟と裾
+    P.torso = makeEl('polygon', { fill: '#e0653a', stroke: '#b34a24', 'stroke-width': 1.2 });
+    P.torsoShade = makeEl('polygon', { fill: 'rgba(120,40,10,0.20)' });
+    P.collar = makeEl('path', { fill: '#b34a24' });
+    P.hem = makeEl('polygon', { fill: '#c4532c' });
+    // 腕：上腕（袖）＋袖口＋前腕（肌）
+    P.armUpL = makeEl('line', { stroke: '#e0653a', 'stroke-width': 7, 'stroke-linecap': 'round' });
+    P.armLoL = makeEl('line', { stroke: '#f4c48a', 'stroke-width': 5.6, 'stroke-linecap': 'round' });
+    P.cuffL = makeEl('line', { stroke: '#b34a24', 'stroke-width': 6.6, 'stroke-linecap': 'round' });
+    P.armUpR = makeEl('line', { stroke: '#e0653a', 'stroke-width': 7, 'stroke-linecap': 'round' });
+    P.armLoR = makeEl('line', { stroke: '#f4c48a', 'stroke-width': 5.6, 'stroke-linecap': 'round' });
+    P.cuffR = makeEl('line', { stroke: '#b34a24', 'stroke-width': 6.6, 'stroke-linecap': 'round' });
+    // 首・頭（後ろ姿：壁に向かっているので顔は見えない。髪と耳と帽子だけ）
+    P.neck = makeEl('line', { stroke: '#f4c48a', 'stroke-width': 6, 'stroke-linecap': 'round' });
+    P.head = makeEl('ellipse', { fill: '#f4c48a', stroke: '#c98d4e', 'stroke-width': 1 });
+    P.hair = makeEl('ellipse', { fill: '#4a2f1d' });
+    P.earL = makeEl('ellipse', { fill: '#f4c48a', stroke: '#c98d4e', 'stroke-width': 0.8 });
+    P.earR = makeEl('ellipse', { fill: '#f4c48a', stroke: '#c98d4e', 'stroke-width': 0.8 });
+    // 帽子：ドーム＋縫い目＋ボタン＋後ろの調整バンド（後ろ姿なのでつばは壁側で見えない）
+    P.cap = makeEl('path', { fill: '#d23c2a' });
+    P.capSeam = makeEl('path', { fill: 'none', stroke: '#a82c1c', 'stroke-width': 1.1 });
+    P.capBtn = makeEl('circle', { fill: '#a82c1c' });
+    P.capBand = makeEl('path', { fill: '#a82c1c' });
+    P.buckle = makeEl('rect', { rx: 1, fill: '#cfcfcf', stroke: '#8a8a8a', 'stroke-width': 0.7 });
+    // 手：指4本＋親指＋手首の形で窓枠をつかむ
+    P.handL = makeEl('path', { fill: '#f4c48a', stroke: '#8a5a20', 'stroke-width': 1.1 });
+    P.handR = makeEl('path', { fill: '#f4c48a', stroke: '#8a5a20', 'stroke-width': 1.1 });
+    P.finL = makeEl('path', { fill: 'none', stroke: '#c98d4e', 'stroke-width': 0.9 });
+    P.finR = makeEl('path', { fill: 'none', stroke: '#c98d4e', 'stroke-width': 0.9 });
+    charParts = P;
+  }
+  function spawnDust(x, y, n, nowMs) {
+    for (var i = 0; i < n; i++) {
+      var slot = -1;
+      for (var j = 0; j < dust.length; j++) if (nowMs - dust[j].birth > 480) { slot = j; break; }
+      if (slot < 0) { if (dust.length >= 26) return; dust.push({ birth: 0 }); slot = dust.length - 1; }
+      dust[slot] = {
+        x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 34, vy: -6 + Math.random() * 30,
+        birth: nowMs - Math.random() * 60
+      };
+    }
+  }
+  function lerpPt(p, t, k) { p.x += (t.x - p.x) * k; p.y += (t.y - p.y) * k; }
+  function easeOutBack(q) {
+    var c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(q - 1, 3) + c1 * Math.pow(q - 1, 2);
+  }
+  function drawCharacter(nowMs, viewH, rowH, colW, bLeft, bw) {
+    if (!charParts) buildChar();
+    charSvg.style.left = bLeft + 'px';
+    charSvg.style.top = '0px';
+    charSvg.style.width = bw + 'px';
+    charSvg.style.height = viewH + 'px';
+    charSvg.setAttribute('viewBox', '0 0 ' + bw + ' ' + viewH);
+    charSvg.style.opacity = state.status === 'gameover' ? '0.25' : '1';
+
+    function rowY(row) { return rowYOf(row, viewH, rowH); }
+    var grip = grippedWindows(state);
+    var tL = { x: (grip[0].col + 0.5) * colW, y: rowY(grip[0].row) };
+    var tR = { x: (grip[1].col + 0.5) * colW, y: rowY(grip[1].row) };
+    // 救出フェーズ：つかみ動作中（と救出後）は両手の目標がヘリのバーになる
+    var grabbing = (state.status === 'rescue' && nowMs < grabAnimUntil) || !!rescuedAt;
+    if (grabbing) {
+      var by = rowY(barRowFloat(nowMs));
+      tL = { x: tL.x, y: by };
+      tR = { x: tR.x, y: by };
+    }
+    // ドローン運搬中：両手はドローンの取っ手を目指す
+    if (drone.phase === 'carry') {
+      var dy2 = rowY(state.floor + 2.9);
+      tL = { x: tL.x, y: dy2 };
+      tR = { x: tR.x, y: dy2 };
+    }
+    // 足のステップ：足は腰の真下あたりに置き、手を上げた側の足が上の段へ踏み上がる
+    var fRowY = rowY(state.floor);
+    var cX = (state.pos + 1) * colW;
+    var tFL = { x: cX - colW * 0.30, y: fRowY - (state.raised === 'L' ? rowH * 0.42 : 0) };
+    var tFR = { x: cX + colW * 0.30, y: fRowY - (state.raised === 'R' ? rowH * 0.42 : 0) };
+    if (rescuedAt || drone.phase === 'carry') {
+      // バーにぶら下がって運ばれる：足はぶらんと揺れる
+      var sway = Math.sin(nowMs / 280) * 4;
+      var midY = (tL.y + tR.y) / 2;
+      tFL = { x: cX - colW * 0.30 + sway, y: midY + rowH * 1.52 };
+      tFR = { x: cX + colW * 0.30 - sway, y: midY + rowH * 1.52 };
+    }
+
+    if (!dispL) { dispL = { x: tL.x, y: tL.y }; dispR = { x: tR.x, y: tR.y }; dispFL = { x: tFL.x, y: tFL.y }; dispFR = { x: tFR.x, y: tFR.y }; }
+    var dt = lastCharMs ? Math.min(0.06, (nowMs - lastCharMs) / 1000) : 0.016;
+    lastCharMs = nowMs;
+    if (state.floor > lastFloorChar) {
+      pullStartAt = nowMs;       // 登り切った瞬間：体を引き上げる
+      spawnDust(dispL.x, dispL.y, 4, nowMs);
+      spawnDust(dispR.x, dispR.y, 4, nowMs);
+    }
+    if (state.floor !== lastFloorChar) {
+      if (lastFloorChar - state.floor > 1) {   // チェックポイントへ戻る落下は位置を即合わせる
+        dispL = { x: tL.x, y: tL.y }; dispR = { x: tR.x, y: tR.y };
+        dispFL = { x: tFL.x, y: tFL.y }; dispFR = { x: tFR.x, y: tFR.y };
+      }
+      lastFloorChar = state.floor;
+    }
+    if (rescuedAt && !wasRescued) {
+      wasRescued = true;
+      spawnDust(dispL.x, dispL.y, 6, nowMs);
+      spawnDust(dispR.x, dispR.y, 6, nowMs);
+    }
+    if (!rescuedAt) wasRescued = false;
+    var k = 1 - Math.exp(-dt * 16);
+    lerpPt(dispL, tL, k); lerpPt(dispR, tR, k);
+    lerpPt(dispFL, tFL, k); lerpPt(dispFR, tFR, k);
+
+    // 引き上げモーション：少し沈んでから、勢いよく体を持ち上げる（行き過ぎて戻る）
+    var lift = 0, stretch = 0, pullP = -1;
+    if (pullStartAt && nowMs - pullStartAt < 360) {
+      pullP = (nowMs - pullStartAt) / 360;
+      if (pullP < 0.16) lift = Math.sin(pullP / 0.16 * Math.PI / 2) * rowH * 0.10;
+      else {
+        var q = (pullP - 0.16) / 0.84;
+        lift = -easeOutBack(q) * rowH * 0.40;
+        stretch = Math.sin(q * Math.PI) * 0.13;
+      }
+    }
+    function pullStep(c) {
+      if (pullP < 0) return 0;
+      var b = Math.max(0, 1 - Math.abs(pullP - c) / 0.18);
+      return b * b * rowH * 0.30;
+    }
+    var bob = state.status === 'playing' ? Math.sin(nowMs / 300) * 1.6 : 0;
+    var stunShake = state.stun > 0 ? Math.sin(nowMs / 45) * 3.5 : 0;
+    var lean = state.raised === 'L' ? -colW * 0.05 : (state.raised === 'R' ? colW * 0.05 : 0);
+    var sx = (dispL.x + dispR.x) / 2 + lean + stunShake;
+    var sy = (dispL.y + dispR.y) / 2 + rowH * 0.52 + lift + bob;
+    var torsoLen = rowH * 0.70 * (1 + stretch);
+    var hx = sx - lean * 0.5, hy = sy + torsoLen;
+    var shHalf = Math.max(8, Math.min(14, colW * 0.17));
+    var shL = { x: sx - shHalf, y: sy }, shR = { x: sx + shHalf, y: sy };
+    var hipL = { x: hx - shHalf * 0.78, y: hy }, hipR = { x: hx + shHalf * 0.78, y: hy };
+    var headR = Math.max(10, Math.min(14.5, rowH * 0.20));
+    var hcx = sx + lean * 0.4, hcy = sy - headR * 1.24;
+
+    var P = charParts;
+    function setLine(el, x1, y1, x2, y2) {
+      el.setAttribute('x1', x1); el.setAttribute('y1', y1);
+      el.setAttribute('x2', x2); el.setAttribute('y2', y2);
+    }
+    function elbow(sh, hand, sign) {
+      var mx = (sh.x + hand.x) / 2, my = (sh.y + hand.y) / 2;
+      var dist = Math.hypot(hand.x - sh.x, hand.y - sh.y);
+      var reach = Math.min(1, dist / (rowH * 1.25));
+      return {
+        x: mx + sign * (3 + (1 - reach) * colW * 0.15),
+        y: my + (1 - reach) * rowH * 0.10 + 2
+      };
+    }
+    var eL = elbow(shL, dispL, -1), eR = elbow(shR, dispR, 1);
+    setLine(P.armUpL, shL.x, shL.y, eL.x, eL.y);
+    setLine(P.armLoL, eL.x, eL.y, dispL.x, dispL.y);
+    setLine(P.armUpR, shR.x, shR.y, eR.x, eR.y);
+    setLine(P.armLoR, eR.x, eR.y, dispR.x, dispR.y);
+    function cuff(el, e, h) {
+      var dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1;
+      setLine(el, e.x + dx / d * 0.5, e.y + dy / d * 0.5, e.x + dx / d * 8.5, e.y + dy / d * 8.5);
+    }
+    cuff(P.cuffL, eL, dispL); cuff(P.cuffR, eR, dispR);
+    // 胴体：首元→肩先→ウエスト→腰の8点。右半分に陰影、襟と裾の帯
+    var wL = { x: hx - shHalf * 0.88, y: sy + torsoLen * 0.55 };
+    var wR = { x: hx + shHalf * 0.88, y: sy + torsoLen * 0.55 };
+    P.torso.setAttribute('points',
+      (sx - shHalf * 0.34) + ',' + (sy - 2) + ' ' + shL.x + ',' + (shL.y + 3) + ' ' +
+      wL.x + ',' + wL.y + ' ' + hipL.x + ',' + hipL.y + ' ' +
+      hipR.x + ',' + hipR.y + ' ' + wR.x + ',' + wR.y + ' ' +
+      shR.x + ',' + (shR.y + 3) + ' ' + (sx + shHalf * 0.34) + ',' + (sy - 2));
+    P.torsoShade.setAttribute('points',
+      sx + ',' + (sy - 1) + ' ' + shR.x + ',' + (shR.y + 3) + ' ' + wR.x + ',' + wR.y + ' ' + hipR.x + ',' + hipR.y + ' ' + hx + ',' + hy);
+    P.collar.setAttribute('d', 'M ' + (sx - 5.5) + ' ' + (sy - 2.5) + ' L ' + (sx + 5.5) + ' ' + (sy - 2.5) + ' L ' + sx + ' ' + (sy + 5) + ' Z');
+    P.hem.setAttribute('points',
+      (hipL.x + 0.5) + ',' + (hy - 4.2) + ' ' + (hipR.x - 0.5) + ',' + (hy - 4.2) + ' ' + (hipR.x - 0.5) + ',' + (hy - 0.4) + ' ' + (hipL.x + 0.5) + ',' + (hy - 0.4));
+    var packX = sx - shHalf * 0.95, packY = sy + 2, packW = shHalf * 1.9, packH = torsoLen * 0.55;
+    P.pack.setAttribute('x', packX);
+    P.pack.setAttribute('y', packY);
+    P.pack.setAttribute('width', packW);
+    P.pack.setAttribute('height', packH);
+    setLine(P.packFlap, packX + 3, packY + packH * 0.38, packX + packW - 3, packY + packH * 0.38);
+    P.packPocket.setAttribute('x', packX + packW * 0.28);
+    P.packPocket.setAttribute('y', packY + packH * 0.55);
+    P.packPocket.setAttribute('width', packW * 0.44);
+    P.packPocket.setAttribute('height', packH * 0.32);
+    var dFL = { x: dispFL.x, y: dispFL.y - pullStep(0.34) };
+    var dFR = { x: dispFR.x, y: dispFR.y - pullStep(0.58) };
+    // 膝は少しだけ外へ。足を持ち上げるほど膝が曲がって前に出る
+    var liftL = Math.max(0, (fRowY - dFL.y)) / rowH, liftR = Math.max(0, (fRowY - dFR.y)) / rowH;
+    var kneeLx = (hipL.x + dFL.x) / 2 - colW * (0.05 + liftL * 0.13), kneeLy = (hipL.y + dFL.y) / 2 + rowH * 0.03;
+    var kneeRx = (hipR.x + dFR.x) / 2 + colW * (0.05 + liftR * 0.13), kneeRy = (hipR.y + dFR.y) / 2 + rowH * 0.03;
+    P.legL1.setAttribute('points', hipL.x + ',' + hipL.y + ' ' + kneeLx + ',' + kneeLy);
+    P.legL2.setAttribute('points', kneeLx + ',' + kneeLy + ' ' + dFL.x + ',' + dFL.y);
+    P.legR1.setAttribute('points', hipR.x + ',' + hipR.y + ' ' + kneeRx + ',' + kneeRy);
+    P.legR2.setAttribute('points', kneeRx + ',' + kneeRy + ' ' + dFR.x + ',' + dFR.y);
+    // 靴は後ろから見た形：つま先で壁を押し、かかとが下に垂れる
+    var shoeD = 'M -4.5 -2 Q -6.5 4 -5.5 9.5 Q -5 13.5 0 13.5 Q 5 13.5 5.5 9.5 Q 6.5 4 4.5 -2 Q 0 -4.5 -4.5 -2 Z';
+    P.shoeL.setAttribute('d', shoeD);
+    P.shoeL.setAttribute('transform', 'translate(' + dFL.x + ' ' + (dFL.y - 2) + ') rotate(-10)');
+    P.shoeR.setAttribute('d', shoeD);
+    P.shoeR.setAttribute('transform', 'translate(' + dFR.x + ' ' + (dFR.y - 2) + ') rotate(10)');
+    P.soleL.setAttribute('x', -5.5); P.soleL.setAttribute('y', 10.8);
+    P.soleL.setAttribute('width', 11); P.soleL.setAttribute('height', 3);
+    P.soleL.setAttribute('transform', 'translate(' + dFL.x + ' ' + (dFL.y - 2) + ') rotate(-10)');
+    P.soleR.setAttribute('x', -5.5); P.soleR.setAttribute('y', 10.8);
+    P.soleR.setAttribute('width', 11); P.soleR.setAttribute('height', 3);
+    P.soleR.setAttribute('transform', 'translate(' + dFR.x + ' ' + (dFR.y - 2) + ') rotate(10)');
+    setLine(P.neck, sx, sy - 1, hcx, hcy + headR * 0.78);
+    // 後ろ姿の頭：肌（あご・うなじ）→髪（後頭部）→耳→帽子の順に重ねる。顔の造作は描かない
+    P.head.setAttribute('cx', hcx); P.head.setAttribute('cy', hcy + headR * 0.40);
+    P.head.setAttribute('rx', headR * 0.82); P.head.setAttribute('ry', headR * 0.70);
+    P.hair.setAttribute('cx', hcx); P.hair.setAttribute('cy', hcy - headR * 0.10);
+    P.hair.setAttribute('rx', headR * 1.03); P.hair.setAttribute('ry', headR * 0.94);
+    P.earL.setAttribute('cx', hcx - headR * 0.99); P.earL.setAttribute('cy', hcy + headR * 0.28);
+    P.earL.setAttribute('rx', headR * 0.20); P.earL.setAttribute('ry', headR * 0.30);
+    P.earR.setAttribute('cx', hcx + headR * 0.99); P.earR.setAttribute('cy', hcy + headR * 0.28);
+    P.earR.setAttribute('rx', headR * 0.20); P.earR.setAttribute('ry', headR * 0.30);
+    // 帽子：ドーム＋中央の縫い目＋ボタン＋後ろの調整バンドとバックル
+    P.cap.setAttribute('d', 'M ' + (hcx - headR) + ' ' + (hcy - headR * 0.26) + ' A ' + headR + ' ' + (headR * 0.98) + ' 0 0 1 ' + (hcx + headR) + ' ' + (hcy - headR * 0.26) + ' Z');
+    P.capSeam.setAttribute('d', 'M ' + hcx + ' ' + (hcy - headR * 1.12) + ' L ' + hcx + ' ' + (hcy - headR * 0.26));
+    P.capBtn.setAttribute('cx', hcx); P.capBtn.setAttribute('cy', hcy - headR * 1.10); P.capBtn.setAttribute('r', 1.9);
+    P.capBand.setAttribute('d', 'M ' + (hcx - headR * 0.995) + ' ' + (hcy - headR * 0.27) + ' L ' + (hcx + headR * 0.995) + ' ' + (hcy - headR * 0.27) + ' L ' + (hcx + headR * 0.96) + ' ' + (hcy + headR * 0.02) + ' L ' + (hcx - headR * 0.96) + ' ' + (hcy + headR * 0.02) + ' Z');
+    P.buckle.setAttribute('x', hcx - 3.2); P.buckle.setAttribute('y', hcy - headR * 0.24);
+    P.buckle.setAttribute('width', 6.4); P.buckle.setAttribute('height', headR * 0.20);
+    // 手：指4本が窓枠の上端にかかり、親指が内側、手首が前腕につながる形
+    var handD = 'M -3.2 7.5 L -5.8 5.5 Q -6.8 -1 -5.2 -4.5 Q -5.6 -8 -3.9 -7.2 Q -3.4 -9.5 -1.9 -7.6 Q -1.2 -10 0.3 -7.8 Q 1.6 -9.8 2.9 -7.0 Q 4.6 -7.6 4.4 -4.6 Q 6.8 -3.4 5.2 -0.8 Q 4.2 0.8 3.4 0.2 L 3.2 7.5 Q 0 8.8 -3.2 7.5 Z';
+    var finD = 'M -3.9 -6.8 L -3.7 -2.4 M -0.8 -7.4 L -0.7 -2.4 M 2.2 -7.0 L 2.1 -2.4';
+    P.handL.setAttribute('d', handD);
+    P.handL.setAttribute('transform', 'translate(' + dispL.x + ' ' + (dispL.y - 3) + ')');
+    P.finL.setAttribute('d', finD);
+    P.finL.setAttribute('transform', 'translate(' + dispL.x + ' ' + (dispL.y - 3) + ')');
+    P.handR.setAttribute('d', handD);
+    P.handR.setAttribute('transform', 'translate(' + dispR.x + ' ' + (dispR.y - 3) + ') scale(-1 1)');
+    P.finR.setAttribute('d', finD);
+    P.finR.setAttribute('transform', 'translate(' + dispR.x + ' ' + (dispR.y - 3) + ') scale(-1 1)');
+    // 土ぼこり
+    for (var di = 0; di < P.dust.length; di++) {
+      var dp = dust[di], cel = P.dust[di];
+      if (!dp || nowMs - dp.birth > 480) { cel.setAttribute('opacity', 0); continue; }
+      var age = nowMs - dp.birth;
+      dp.x += dp.vx * dt; dp.y += dp.vy * dt; dp.vy += 26 * dt;
+      cel.setAttribute('cx', dp.x); cel.setAttribute('cy', dp.y);
+      cel.setAttribute('r', 2 + age / 480 * 4.5);
+      cel.setAttribute('opacity', 0.5 * (1 - age / 480));
+    }
+  }
+
+  var dims = null;          // {viewH,rowH,bLeft,bw,colW} 画面寸法のキャッシュ
+  var lastGridKey = '';
+  function measure() {
+    var view = document.getElementById('view');
+    var viewH = view.clientHeight;
+    var bRect = buildingEl.getBoundingClientRect();
+    var vRect = view.getBoundingClientRect();
+    dims = {
+      viewH: viewH, viewW: view.clientWidth, rowH: viewH / VIEW_ROWS,
+      bLeft: bRect.left - vRect.left, bw: bRect.width, colW: bRect.width / COLS
+    };
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('resize', function () { dims = null; lastGridKey = ''; render(); });
+  }
+
+  function render() {
+    if (!dims) measure();
+    var now = performance.now();
+    // カメラ（表示階）を目標階へなめらかに追従させる。大きく飛んだとき（落下リスポーン）は即合わせ。
+    var dtR = lastRenderMs ? Math.min(0.05, (now - lastRenderMs) / 1000) : 0.016;
+    lastRenderMs = now;
+    if (Math.abs(state.floor - dispFloor) > 2.5) dispFloor = state.floor;
+    else dispFloor += (state.floor - dispFloor) * (1 - Math.exp(-dtR * 9));
+    if (Math.abs(state.floor - dispFloor) < 0.002) dispFloor = state.floor;
+    var base = Math.floor(dispFloor);
+    var frac = dispFloor - base;
+    var bottomRow = base - 1;
+    var topRow = base + VIEW_ROWS;
+    applyTheme(state.stage);
+    var warnStage = {};
+    var stageQ = 0;
+    if (threat) {
+      var elapsed = performance.now() - threat.startAt;
+      stageQ = Math.min(4, windowCloseStage(elapsed, state.floor, state.stage) + 1);
+      threat.targets.forEach(function (t) { warnStage[key(t.row, t.col)] = stageQ; });
+    }
+    // 盤面の再描画は「見た目が変わったときだけ」。毎フレーム作り直すと
+    // アプリ内ビューアが重くなり、固まったように見えるため。
+    var gridKey = [
+      state.seed, state.stage, base, state.pos, state.raised, state.lives, state.score, state.status,
+      threat ? threat.targets.map(function (t) { return t.row + ',' + t.col; }).join(';') + ':' + stageQ : '-',
+      Object.keys(closedCells).sort().join(';'), dims.viewH,
+      state.animals.map(function (a) { return a.type === 'dog' ? 'd' + dogPhase(a, now)[0] : (a.type === 'monkey' ? 'm' + monkeyPhase(a, now)[0] : 'c'); }).join('')
+    ].join('|');
+    if (gridKey !== lastGridKey) {
+      lastGridKey = gridKey;
+      var grip = grippedWindows(state);
+      var gripMap = {};
+      grip.forEach(function (g) { gripMap[key(g.row, g.col)] = g.side; });
+      var catMap = {}, dogMap = {}, monkeyMap = {};
+      state.animals.forEach(function (a) {
+        if (a.type === 'cat') catMap[key(a.row, a.col)] = a;
+        if (a.type === 'dog') dogMap[key(a.row, a.col)] = a;
+        if (a.type === 'monkey') monkeyMap[key(a.row, a.col)] = a;
+      });
+      var html = '';
+      var rowH = dims.rowH;
+      for (var row = topRow; row >= bottomRow; row--) {
+        var style = 'height:' + rowH + 'px';
+        if (row === state.topFloor + 1) {
+          html += '<div class="row wrow" style="' + style + '"><div class="roofbar">🏁 屋上 GOAL</div></div>';
+        } else if (row === 0) {
+          html += '<div class="row wrow" style="' + style + '"><div class="groundbar">地上（スタート）</div></div>';
+        } else if (row < 0) {
+          html += '<div class="row wrow" style="' + style + '"><div class="groundbar"></div></div>';
+        } else if (row > state.topFloor) {
+          // 屋上より上はビルが続かず「空」。レンガ模様が透けないよう空色で塗る。
+          var skyTop = THEMES[(state.stage - 1) % THEMES.length].skyTop;
+          html += '<div class="row" style="' + style + ';background:' + skyTop + '"><div class="sky"></div></div>';
+        } else {
+          html += '<div class="row wrow' + (row % CHECKPOINT_FLOOR === 0 ? ' balcony' : '') + '" style="' + style + '">';
+          html += '<span class="fno">' + row + 'F</span>';
+          for (var col = 0; col < COLS; col++) {
+            var k = key(row, col);
+            var blocked = state.building[row][col];
+            var dogHere = dogMap[k];
+            var monkeyHere = monkeyMap[k];
+            var animalHere = dogHere || monkeyHere;
+            var cls = 'win' + (blocked && !animalHere ? ' blocked' : '');
+            if (closedCells[k]) cls += ' closed';
+            if (warnStage[k]) cls += ' closing';
+            if (gripMap[k]) cls += ' gripped';
+            html += '<div class="cell"><div class="' + cls + '">' +
+              (dogHere ? dogSvgFor(dogHere, dogPhase(dogHere, now)) : (monkeyHere ? monkeySvgFor(monkeyHere, monkeyPhase(monkeyHere, now)) : (catMap[k] ? catSvgFor(catMap[k]) : ''))) +
+              (warnStage[k] ? '<div class="shutter" style="height:' + (warnStage[k] * 25) + '%"></div>' : '') +
+              (blocked && !animalHere ? '✕' : '') +
+              '</div></div>';
+          }
+          html += '</div>';
+        }
+      }
+      bInner.innerHTML = html;
+      hudFloor.textContent = state.floor + ' / ' + state.topFloor + '階';
+      hudStage.innerHTML = '第' + state.stage + 'ビル<span class="done">' + (state.stage - 1) + '棟攻略</span>';
+      hudScore.textContent = state.score + '点';
+      var hearts = '';
+      for (var j = 0; j < START_LIVES; j++) hearts += j < state.lives ? '❤️' : '🖤';
+      hudLives.textContent = hearts;
+      btnMain.textContent = state.status === 'ready' ? '▶ スタート' :
+        (state.status === 'playing' ? '登っている途中…' :
+          (state.status === 'rescue' ? 'ヘリを待とう…' : '▶ もう一度'));
+      btnMain.disabled = state.status === 'playing' || state.status === 'rescue';
+    }
+    // ビル全体のなめらかスクロール（毎フレームは transform だけ）
+    bInner.style.transform = 'translateY(' + (INNER_OFF + (frac - 1) * dims.rowH) + 'px)';
+
+    // 全体の現在位置バー（左端）
+    var pct = Math.max(0, Math.min(100, dispFloor / state.topFloor * 100));
+    if (Math.abs(pct - lastProgPct) > 0.15) {
+      lastProgPct = pct;
+      progFill.style.height = pct + '%';
+      progReach.style.height = (state.maxFloor / state.topFloor * 100) + '%';
+      progMark.style.bottom = 'calc(' + pct + '% - 9px)';
+      progNum.textContent = state.floor + 'F';
+    }
+
+    drawClouds(now, dims.viewH, dims.rowH, dims.viewW);
+    drawHeli(now, dims.viewH, dims.rowH, dims.colW, dims.bLeft);
+
+    // キャラクターと植木鉢だけは毎フレーム更新（こちらは軽い）
+    drawCharacter(now, dims.viewH, dims.rowH, dims.colW, dims.bLeft, dims.bw);
+    for (var i = 0; i < potEls.length; i++) {
+      var p = pots[i];
+      if (p) {
+        potEls[i].style.display = 'block';
+        potEls[i].style.left = (dims.bLeft + (p.col + 0.5) * dims.colW) + 'px';
+        potEls[i].style.top = (dims.viewH - (p.row - dispFloor + 1) * dims.rowH) + 'px';
+        potEls[i].textContent = p.phase === 'fall' ? '🪴' : (p.phase === 'face' ? p.face : p.face + '🪴');
+        potEls[i].style.fontSize = p.phase === 'hold' ? '21px' : '26px';
+        potEls[i].style.whiteSpace = 'nowrap';
+        potEls[i].className = 'potEl' + (p.phase === 'hold' ? ' warnpot' : '');
+      } else {
+        potEls[i].style.display = 'none';
+      }
+    }
+    // 住人の投げ物（弧を描いて飛ぶ）と、犬の吠える吹き出し
+    for (var wi = 0; wi < throwEls.length; wi++) {
+      var wth = throws[wi];
+      if (wth) {
+        var tt = Math.min(1, (now - wth.startAt) / wth.dur);
+        var targetRow = state.floor + 1.6;
+        var cX = wth.x0 + (wth.x1 - wth.x0) * tt;
+        var rY = wth.y0 + (targetRow - wth.y0) * tt + Math.sin(tt * Math.PI) * 1.1;
+        throwEls[wi].style.display = 'block';
+        throwEls[wi].style.left = (dims.bLeft + (cX + 0.5) * dims.colW) + 'px';
+        throwEls[wi].style.top = (dims.viewH - (rY - dispFloor + 1) * dims.rowH) + 'px';
+        throwEls[wi].textContent = wth.emoji;
+        throwEls[wi].style.transform = 'translateX(-50%) rotate(' + Math.round(tt * 300) + 'deg)';
+      } else {
+        throwEls[wi].style.display = 'none';
+      }
+    }
+    if (barkAt && now < barkAt.until) {
+      barkEl.style.display = 'block';
+      barkEl.textContent = barkAt.text || 'ワン！';
+      barkEl.style.left = (dims.bLeft + (barkAt.a.col + 0.5) * dims.colW) + 'px';
+      barkEl.style.top = (dims.viewH - (barkAt.a.row - dispFloor + 1.25) * dims.rowH) + 'px';
+    } else {
+      barkEl.style.display = 'none';
+    }
+    // カラスとドローン
+    for (var ci2 = 0; ci2 < crowEls.length; ci2++) {
+      var cr2 = crows[ci2];
+      if (cr2) {
+        crowEls[ci2].style.display = 'block';
+        crowEls[ci2].style.left = cr2.x + 'px';
+        crowEls[ci2].style.top = (dims.viewH - (cr2.rowF + Math.sin(now / 300 + cr2.ph) * 0.25 - dispFloor + 1) * dims.rowH) + 'px';
+        crowEls[ci2].style.transform = cr2.dir < 0 ? 'scaleX(-1)' : '';
+      } else {
+        crowEls[ci2].style.display = 'none';
+      }
+    }
+    if (drone.phase !== 'none') {
+      droneEl.style.display = 'block';
+      droneEl.style.left = drone.xF + 'px';
+      droneEl.style.top = (dims.viewH - (drone.rowF - dispFloor + 1) * dims.rowH) + 'px';
+      droneEl.classList.toggle('hover', drone.phase === 'hover');
+    } else {
+      droneEl.style.display = 'none';
+    }
+    if (gondola) {
+      gondolaEl.style.display = 'block';
+      gondolaEl.style.width = Math.round(dims.colW * 2 - 8) + 'px';
+      gondolaEl.style.transform = 'translate(' + Math.round(dims.bLeft + gondola.colF * dims.colW + 4) + 'px,' + Math.round(rowYOf(gondola.rowF, dims.viewH, dims.rowH) - 19) + 'px)';
+      gondolaEl.classList.toggle('wiping', gondola.phase === 'wipe');
+      gondolaEl.classList.toggle('sparkle', now < gondola.sparkUntil);
+    } else {
+      gondolaEl.style.display = 'none';
+    }
+  }
+
+  function showEnd() {
+    if (state.status === 'cleared' && state.stage % 3 === 0) {
+      playIntermission(state.stage, showEndPanel);
+    } else {
+      showEndPanel();
+    }
+  }
+  function showEndPanel() {
+    var t = document.getElementById('endTitle');
+    var x = document.getElementById('endText');
+    if (state.status === 'cleared') {
+      t.textContent = '🚁 ヘリに救出された！クリア！';
+      x.textContent = state.topFloor + '階を登りきって、ヘリのバーにつかまった！残り残機 ' + state.lives + ' つ分のボーナスつき。スコアを引き継いで、ビル' + (state.stage + 1) + 'へ進めるよ。' +
+        (state.stage === 1 ? '次のビルの窓には猫が住んでいるらしい…' : '');
+    } else {
+      t.textContent = '💦 落ちてしまった…';
+      x.textContent = '最高 ' + state.maxFloor + '階まで登れたよ。次は閉まる窓と植木鉢に気をつけて。';
+    }
+    document.getElementById('endScore').textContent = state.score + '点';
+    document.getElementById('btnAgain').textContent = state.status === 'cleared' ? '次のビルへ ▶' : 'もう一度登る';
+    endOverlay.classList.add('show');
+  }
+  function hideEnd() { endOverlay.classList.remove('show'); }
+  // ===== 間劇（3棟クリアごと）：屋上の一息 =====
+  var interOverlay = document.getElementById('interOverlay');
+  var interWorld = document.getElementById('interWorld');
+  var interGen = 0;
+  var interAnims = [];
+  function interWait(ms, gen) {
+    return new Promise(function (res) { setTimeout(function () { res(gen === interGen); }, ms); });
+  }
+  function interAnim(el, frames, dur, gen) {
+    if (!el.animate) return Promise.resolve(gen === interGen);
+    var a = el.animate(frames, { duration: dur, fill: 'forwards', easing: 'ease-in-out' });
+    interAnims.push(a);
+    return a.finished.then(function () { return gen === interGen; }, function () { return false; });
+  }
+  function interActor(html, w) {
+    var d = document.createElement('div');
+    d.className = 'actor';
+    d.style.width = w + 'px';
+    d.innerHTML = html;
+    interWorld.appendChild(d);
+    return d;
+  }
+  function interProp(text, size) {
+    var d = document.createElement('div');
+    d.className = 'prop';
+    d.style.fontSize = size + 'px';
+    d.textContent = text;
+    interWorld.appendChild(d);
+    return d;
+  }
+  function placeEl(el, x, bottom) { el.style.left = x + 'px'; el.style.bottom = bottom + 'px'; }
+
+  // 間劇「屋上の一息」：屋上の縁に腰掛けて缶コーヒーで一息。最後にカメラが引いて、
+  // クリアした3棟と、夕焼けの向こうの次のビル群が見える。文字なし・ゆっくり。
+  // count は間劇の回数（1回目=1）。回を重ねると鳥・落書き・住人の影などが少しずつ増える。
+  function sceneRooftopBreather(gen, count) {
+    var W = interWorld.clientWidth || 360;
+    function mk(cls, parent) {
+      var d = document.createElement('div');
+      d.className = cls;
+      (parent || interWorld).appendChild(d);
+      return d;
+    }
+    // カメラ（最初は屋上に寄っていて、最後にゆっくり引く）
+    var cam = mk('brCam');
+    cam.style.transform = 'scale(1.75)';
+    interAnim(cam, [{ transform: 'scale(1.75)' }, { transform: 'scale(1)' }], 6000, gen); // カメラの引きは最初からゆっくり続く
+    // 空：夕焼け → 夜へ
+    var skySun = mk('brSky', cam);
+    skySun.style.background = 'linear-gradient(#3a2350 0%, #8a3b4a 40%, #e0653a 66%, #ffb35c 84%, #ffd98a 100%)';
+    var skyNight = mk('brSky', cam);
+    skyNight.style.background = 'radial-gradient(1.3px 1.3px at 12% 16%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 30% 8%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 55% 20%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 74% 10%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 88% 24%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 44% 30%, #fff 50%, transparent 51%), linear-gradient(#050a16 0%, #0d1b31 58%, #27405e 100%)';
+    skyNight.style.opacity = '0';
+    interAnim(skyNight, [{ opacity: 0 }, { opacity: 0.88 }], 6000, gen);
+    // 沈む夕日
+    var sun = mk('brFig', cam);
+    sun.style.width = '36px'; sun.style.height = '36px'; sun.style.borderRadius = '50%';
+    sun.style.background = 'radial-gradient(circle, #ffe9b0 0%, #ffb35c 55%, rgba(255,150,70,0) 78%)';
+    sun.style.left = Math.round(W * 0.16) + 'px'; sun.style.bottom = '98px';
+    interAnim(sun, [{ transform: 'translateY(0)', opacity: 0.95 }, { transform: 'translateY(16px)', opacity: 0.45 }], 6000, gen);
+    // 遠くの次のビル群（シルエット）
+    var skyline = mk('brFig', cam);
+    skyline.style.left = '0'; skyline.style.bottom = '0'; skyline.style.width = '100%';
+    skyline.innerHTML = '<svg width="100%" height="128" viewBox="0 0 380 128" preserveAspectRatio="none">'
+      + '<g fill="#1c2a4a"><rect x="0" y="42" width="34" height="86"/><rect x="30" y="16" width="26" height="112"/><rect x="58" y="58" width="40" height="70"/><rect x="252" y="50" width="36" height="78"/><rect x="284" y="10" width="28" height="118"/><rect x="314" y="38" width="30" height="90"/><rect x="346" y="24" width="34" height="104"/></g>'
+      + '<g fill="rgba(255,190,90,.55)"><rect x="8" y="54" width="3" height="4"/><rect x="40" y="30" width="3" height="4"/><rect x="44" y="52" width="3" height="4"/><rect x="70" y="70" width="3" height="4"/><rect x="292" y="26" width="3" height="4"/><rect x="296" y="48" width="3" height="4"/><rect x="326" y="54" width="3" height="4"/><rect x="356" y="40" width="3" height="4"/><rect x="360" y="66" width="3" height="4"/></g></svg>';
+    // クリアした3棟（左から右へ少しずつ高い。主人公は一番右＝最新の棟の屋上）
+    var mainW = 92, mainH = 96, mainL = Math.round(W / 2 + 36);
+    var bL = mk('brBldg', cam); bL.style.left = (mainL - 164) + 'px'; bL.style.width = '70px'; bL.style.height = '56px';
+    var bC = mk('brBldg', cam); bC.style.left = (mainL - 86) + 'px'; bC.style.width = '78px'; bC.style.height = '74px';
+    var bR = mk('brBldg', cam); bR.style.left = mainL + 'px'; bR.style.width = mainW + 'px'; bR.style.height = mainH + 'px';
+    // 住人のシルエット（3回目以降、隣の屋上に一人ずつ増える）
+    var FIG_SVG = '<svg width="24" height="24" viewBox="0 0 54 54"><path d="M24 33 L37 35 L37 50" fill="none" stroke="#0d1524" stroke-width="5" stroke-linecap="round"/><path d="M25 34 Q20 24 21 15" fill="none" stroke="#0d1524" stroke-width="8" stroke-linecap="round"/><circle cx="21" cy="9" r="6.4" fill="#0d1524"/></svg>';
+    var residents = [];
+    if (count >= 3) {
+      var r1 = mk('brFig', cam); r1.innerHTML = FIG_SVG;
+      r1.style.left = (mainL - 164 + 40) + 'px'; r1.style.bottom = '52px'; r1.style.opacity = '0';
+      residents.push(r1);
+    }
+    if (count >= 5) {
+      var r2 = mk('brFig', cam); r2.innerHTML = FIG_SVG;
+      r2.style.left = (mainL - 86 + 44) + 'px'; r2.style.bottom = '70px'; r2.style.opacity = '0';
+      residents.push(r2);
+    }
+    // 給水塔（落書きは回を重ねると増える）
+    var tower = mk('brFig', cam);
+    tower.style.left = (mainL + 2) + 'px'; tower.style.bottom = mainH + 'px'; tower.style.width = '42px';
+    tower.innerHTML = '<svg width="42" height="48" viewBox="0 0 42 48"><path d="M6 14 L21 3 L36 14 Z" fill="#101a2e"/><rect x="7" y="14" width="28" height="17" rx="3" fill="#101a2e"/><path d="M11 31 L9 46 M31 31 L33 46 M21 31 L21 46" stroke="#101a2e" stroke-width="3"/></svg>';
+    var GRAFFITI = [['★', '#ff9a6a', 13, 12], ['✿', '#ffd166', 22, 19], ['♪', '#8ecae6', 9, 21]];
+    var gCount = Math.min(Math.max(count - 1, 0), 3);
+    for (var gi = 0; gi < gCount; gi++) {
+      var g = document.createElement('span');
+      g.textContent = GRAFFITI[gi][0];
+      g.style.cssText = 'position:absolute;color:' + GRAFFITI[gi][1] + ';font-size:10px;left:' + GRAFFITI[gi][2] + 'px;top:' + GRAFFITI[gi][3] + 'px;opacity:.85;';
+      tower.appendChild(g);
+    }
+    tower.style.position = 'absolute';
+    // 主人公（屋上の縁に腰掛けるシルエット。缶コーヒーを飲む腕は2ポーズ切り替え）
+    var hero = mk('actor', cam);
+    hero.style.width = '54px';
+    hero.style.left = (mainL + mainW - 42) + 'px';
+    hero.style.bottom = (mainH - 4) + 'px';
+    hero.innerHTML = '<svg width="54" height="54" viewBox="0 0 54 54">'
+      + '<path d="M24 33 L37 35 L37 50" fill="none" stroke="#0d1524" stroke-width="5" stroke-linecap="round"/>'
+      + '<path d="M22 34 L33 37 L32 49" fill="none" stroke="#0d1524" stroke-width="5" stroke-linecap="round" opacity=".85"/>'
+      + '<path d="M25 34 Q20 24 21 15" fill="none" stroke="#0d1524" stroke-width="8" stroke-linecap="round"/>'
+      + '<g class="brHead"><circle cx="21" cy="9" r="6.4" fill="#0d1524"/><path d="M14.6 8.6 A6.6 6.6 0 0 1 27.4 8.2 L30.2 9.8 L14.8 10.6 Z" fill="#0d1524"/></g>'
+      + '<g class="brArmDown"><path d="M22 17 Q28 24 31 28" fill="none" stroke="#0d1524" stroke-width="4.6" stroke-linecap="round"/><rect x="29.5" y="22.5" width="5" height="8.5" rx="1.4" fill="#d7dee8"/><rect x="29.5" y="25.6" width="5" height="2.2" fill="#c8452c"/></g>'
+      + '<g class="brArmUp" opacity="0"><path d="M22 17 Q27.5 13 26.5 10.5" fill="none" stroke="#0d1524" stroke-width="4.6" stroke-linecap="round"/><rect x="24.4" y="4.6" width="4.6" height="7.6" rx="1.2" fill="#d7dee8" transform="rotate(18 26.7 8.4)"/><rect x="24.4" y="7.2" width="4.6" height="1.9" fill="#c8452c" transform="rotate(18 26.7 8.4)"/></g>'
+      + '</svg>';
+    var armDown = hero.querySelector('.brArmDown');
+    var armUp = hero.querySelector('.brArmUp');
+    var headG = hero.querySelector('.brHead');
+    headG.style.transformBox = 'fill-box';
+    headG.style.transformOrigin = '60% 90%';
+    // 開ける瞬間のきらめき
+    var glint = mk('prop', cam);
+    glint.textContent = '✦'; glint.style.fontSize = '15px'; glint.style.color = '#ffe9a8'; glint.style.opacity = '0';
+    glint.style.left = (mainL + mainW - 42 + 28) + 'px'; glint.style.bottom = (mainH + 34) + 'px';
+    // 雲（ゆっくり横に流れる）
+    var CLOUDS = [[70, 17, 20, 8000], [92, 21, 44, 9500], [54, 13, 68, 7200]];
+    CLOUDS.forEach(function (c, ci) {
+      var cl = mk('brCloud', cam);
+      cl.style.width = c[0] + 'px'; cl.style.height = c[1] + 'px'; cl.style.top = c[2] + 'px';
+      cl.style.left = '0px'; cl.style.opacity = ci === 1 ? '0.22' : '0.15';
+      cl.style.transform = 'translateX(' + (-90 - ci * 60) + 'px)';
+      interAnim(cl, [
+        { transform: 'translateX(' + (-90 - ci * 60) + 'px)' },
+        { transform: 'translateX(' + (W + 60) + 'px)' }
+      ], c[3], gen);
+    });
+    // 鳥（回を重ねると増える）
+    var BIRD_SVG = '<svg width="26" height="10" viewBox="0 0 26 10"><path d="M1 8 Q7 1 13 7 Q19 1 25 8" fill="none" stroke="#0d1524" stroke-width="2" stroke-linecap="round"/></svg>';
+    var birdCount = Math.min(2 + (count - 1) * 2, 6);
+    for (var bi = 0; bi < birdCount; bi++) {
+      (function (i) {
+        interWait(500 + i * 800, gen).then(function (ok) {
+          if (!ok) return;
+          var b = mk('brFig', cam);
+          b.innerHTML = BIRD_SVG;
+          b.style.top = (12 + (i % 3) * 15) + 'px'; b.style.left = '0px';
+          interAnim(b, [
+            { transform: 'translate(-36px,0)' },
+            { transform: 'translate(' + Math.round(W * 0.45) + 'px,-5px)' },
+            { transform: 'translate(' + (W + 30) + 'px,2px)' }
+          ], 3800, gen);
+        });
+      })(bi);
+    }
+    // ヘリが背後を横切る（2回目以降はパイロットが手を振る）
+    interWait(1500, gen).then(function (ok) {
+      if (!ok) return;
+      var heli = mk('actor', cam);
+      heli.style.width = '46px';
+      heli.innerHTML = '<span style="font-size:30px;display:block;">🚁</span>' + (count >= 2 ? '<span class="brWave">👋</span>' : '');
+      heli.style.left = (W - 4) + 'px'; heli.style.bottom = '136px';
+      interAnim(heli, [
+        { transform: 'translate(36px,0)' },
+        { transform: 'translate(' + (-Math.round(W * 0.5)) + 'px,5px)' },
+        { transform: 'translate(' + (-(W + 80)) + 'px,-3px)' }
+      ], 4200, gen);
+      if (count >= 2) {
+        var wave = heli.querySelector('.brWave');
+        interWait(1900, gen).then(function (ok2) {
+          if (!ok2 || !wave) return;
+          interAnim(wave, [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], 1200, gen);
+        });
+      }
+    });
+    // 「ぷはーっ」の湯気
+    function puff(delay, dx) {
+      return interWait(delay, gen).then(function (ok) {
+        if (!ok) return false;
+        var st = mk('brSteam', cam);
+        st.style.width = '9px'; st.style.height = '9px';
+        st.style.left = (mainL + mainW - 42 + 24 + dx) + 'px';
+        st.style.bottom = (mainH + 42) + 'px';
+        return interAnim(st, [
+          { transform: 'translateY(0) scale(1)', opacity: 0 },
+          { transform: 'translateY(-9px) scale(1.35)', opacity: 0.75, offset: 0.3 },
+          { transform: 'translateY(-26px) scale(2)', opacity: 0 }
+        ], 1100, gen);
+      });
+    }
+    // 本編の流れ
+    return interWait(800, gen).then(function (ok) {
+      if (!ok) return false;
+      // 缶を開けて、飲む
+      interAnim(glint, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.25)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.5)' }], 620, gen);
+      armDown.setAttribute('opacity', '0');
+      armUp.setAttribute('opacity', '1');
+      headG.style.transform = 'rotate(-7deg)';
+      return interWait(1700, gen);
+    }).then(function (ok) {
+      if (!ok) return false;
+      // ぷはーっ：腕を下ろし、肩が落ちて、湯気が立つ
+      armDown.setAttribute('opacity', '1');
+      armUp.setAttribute('opacity', '0');
+      headG.style.transform = 'rotate(3deg)';
+      interAnim(hero, [{ transform: 'translateY(0)' }, { transform: 'translateY(2.5px)' }], 900, gen);
+      return Promise.all([puff(100, 0), puff(500, 4), puff(900, -3)]).then(function () { return interWait(900, gen); });
+    }).then(function (ok) {
+      if (!ok) return false;
+      // 引きの絵で少し余韻（住人のシルエットが現れる）
+      residents.forEach(function (r) { interAnim(r, [{ opacity: 0 }, { opacity: 0.92 }], 1200, gen); });
+      return interWait(1500, gen);
+    });
+  }
+
+  // 間劇の空：9棟サイクル（3棟目=夕焼け／6棟目=夜空・月明かり／9棟目=夜明け）
+  function skyKindForStage(stage) {
+    var r = stage % 9;
+    if (r === 3) return 'sunset';
+    if (r === 6) return 'night';
+    if (r === 0) return 'dawn';
+    return r < 3 ? 'sunset' : (r < 6 ? 'night' : 'dawn');
+  }
+  // シルエット間劇：屋上に立つ主人公の後ろ姿。色が付くのは赤いマフラーだけ。
+  // 遠景に超高層群と「次の目標ビル」（サイクルが進むほど高い）。風の白線が横切る。
+  // カメラはゆっくり引く。文字なし・約15秒。
+  function sceneSilhouette(gen, count, stage, cast) {
+    cast = cast || { cats: 0, dog: false, monkey: false };
+    var W = interWorld.clientWidth || 360;
+    function mk(cls, parent) {
+      var d = document.createElement('div');
+      d.className = cls;
+      (parent || interWorld).appendChild(d);
+      return d;
+    }
+    var kind = skyKindForStage(stage);
+    var cycle = Math.max(1, Math.ceil(stage / 9));
+    var cam = mk('siCam');
+    cam.style.transform = 'scale(1.45)';
+    // 空
+    var sky = mk('brSky', cam);
+    if (kind === 'sunset') {
+      sky.style.background = 'linear-gradient(#2e1a47 0%, #6e2a52 34%, #c94f30 62%, #ff8a3c 82%, #ffc46b 100%)';
+    } else if (kind === 'night') {
+      sky.style.background = 'radial-gradient(1.3px 1.3px at 10% 14%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 28% 8%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 47% 18%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 66% 10%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 84% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 38% 28%, #fff 50%, transparent 51%), linear-gradient(#0a1a33 0%, #16305a 55%, #2a4a75 82%, #3d6390 100%)';
+    } else {
+      sky.style.background = 'linear-gradient(#1c2b52 0%, #4a4a72 36%, #b56576 62%, #ffb37a 84%, #ffe3ae 100%)';
+    }
+    // 月（夜）／太陽（夕焼け・夜明け）
+    if (kind === 'night') {
+      var moon = mk('brFig', cam);
+      moon.style.width = '26px'; moon.style.height = '26px'; moon.style.borderRadius = '50%';
+      moon.style.background = '#f5eedd'; moon.style.boxShadow = '0 0 18px rgba(245,238,221,.8)';
+      moon.style.left = Math.round(W * 0.72) + 'px'; moon.style.bottom = '116px';
+    } else {
+      var sun2 = mk('brFig', cam);
+      sun2.style.width = '34px'; sun2.style.height = '34px'; sun2.style.borderRadius = '50%';
+      sun2.style.background = 'radial-gradient(circle, #ffe9b0 0%, #ffb35c 55%, rgba(255,150,70,0) 78%)';
+      if (kind === 'sunset') {
+        sun2.style.left = Math.round(W * 0.60) + 'px'; sun2.style.bottom = '42px';
+        interAnim(sun2, [{ transform: 'translateY(0)', opacity: 0.95 }, { transform: 'translateY(5px)', opacity: 0.6 }], 6000, gen);
+      } else {
+        sun2.style.left = Math.round(W * 0.18) + 'px'; sun2.style.bottom = '24px';
+        interAnim(sun2, [{ transform: 'translateY(0)', opacity: 0.65 }, { transform: 'translateY(-7px)', opacity: 1 }], 6000, gen);
+      }
+    }
+    // 遠景の超高層群＋次の目標ビル（向かう先。サイクルが進むほど少し高い。頂上に航空灯）
+    var targetH = Math.min(104 + (cycle - 1) * 10, 142);
+    var skyline = mk('brFig', cam);
+    skyline.style.left = '0'; skyline.style.bottom = '0'; skyline.style.width = '100%';
+    skyline.innerHTML = '<svg width="100%" height="150" viewBox="0 0 380 150" preserveAspectRatio="none">'
+      + '<g fill="#1b2c49"><rect x="0" y="80" width="30" height="70"/><rect x="26" y="46" width="22" height="104"/><rect x="52" y="92" width="36" height="58"/><rect x="96" y="64" width="20" height="86"/><rect x="300" y="54" width="26" height="96"/><rect x="330" y="76" width="34" height="74"/>'
+      + '<rect x="218" y="' + (150 - targetH) + '" width="34" height="' + targetH + '"/><rect x="233" y="' + (138 - targetH) + '" width="3" height="12"/></g>'
+      + '<circle class="siBeacon" cx="234.5" cy="' + (134 - targetH) + '" r="2.6" fill="#ff5147"/>'
+      + '<g fill="rgba(255,190,90,.5)"><rect x="8" y="92" width="3" height="4"/><rect x="34" y="60" width="3" height="4"/><rect x="66" y="102" width="3" height="4"/><rect x="308" y="68" width="3" height="4"/><rect x="340" y="88" width="3" height="4"/></g></svg>';
+    var beacon = skyline.querySelector('.siBeacon');
+    if (beacon) interAnim(beacon, [{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], 6200, gen);
+    // 隣の屋上（少し低い手前の棟）
+    var nRoof = mk('brFig', cam);
+    nRoof.style.left = '0'; nRoof.style.bottom = '0'; nRoof.style.width = '24%'; nRoof.style.height = '17px';
+    nRoof.style.background = '#0a111f'; nRoof.style.borderTop = '3px solid #22385c'; nRoof.style.zIndex = '2';
+    // 屋上の床と手すり（フェンス）
+    var roof = mk('brFig', cam);
+    roof.style.left = '0'; roof.style.bottom = '0'; roof.style.width = '100%'; roof.style.height = '30px';
+    roof.style.background = '#0a111f'; roof.style.borderTop = '3px solid #22385c';
+    // 仲間たち（その棟の顔ぶれ＋住人）。屋上で待っていて、飛び立つ主人公を見送る
+    var friends = [];
+    function addFriend(svg, w, leftPx, bottomPx) {
+      var f = mk('brFig', cam);
+      f.innerHTML = svg;
+      f.style.width = w + 'px';
+      f.style.left = leftPx + 'px';
+      f.style.bottom = bottomPx + 'px';
+      f.style.opacity = '0';
+      friends.push(f);
+      return f;
+    }
+    var RES_SVG = '<svg width="26" height="52" viewBox="0 0 26 52">'
+      + '<path d="M10 34 L9.5 49" stroke="#0b1220" stroke-width="5" stroke-linecap="round"/>'
+      + '<path d="M16 34 L16.5 49" stroke="#0b1220" stroke-width="5" stroke-linecap="round"/>'
+      + '<path d="M7.5 19 L5 32" stroke="#0b1220" stroke-width="4.4" stroke-linecap="round"/>'
+      + '<rect x="7" y="15" width="12" height="20" rx="5" fill="#0b1220"/>'
+      + '<g class="siWaveArm"><path d="M18.5 18 L24.5 9" stroke="#0b1220" stroke-width="4.4" stroke-linecap="round"/></g>'
+      + '<path d="M7.4 9 A5.8 5.8 0 0 1 18.6 9 Z" fill="#0b1220"/><circle cx="13" cy="9.4" r="5.4" fill="#0b1220"/></svg>';
+    var resident = addFriend(RES_SVG, 26, Math.round(W * 0.60), 27);
+    var waveArm = resident.querySelector('.siWaveArm');
+    waveArm.style.transformBox = 'fill-box';
+    waveArm.style.transformOrigin = '12% 88%';
+    var waveFrames = [];
+    for (var wf = 0; wf <= 10; wf++) waveFrames.push({ transform: 'rotate(' + (wf % 2 ? 14 : -12) + 'deg)', offset: wf / 10 });
+    interAnim(waveArm, waveFrames, 5600, gen);
+    if (cast.cats >= 1) {
+      addFriend('<svg width="24" height="21" viewBox="0 0 24 21"><path d="M18.5 17 Q23 15 22 8" fill="none" stroke="#0b1220" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="11.5" cy="14.5" rx="7" ry="5.6" fill="#0b1220"/><path d="M8.3 4 L9.4 .8 L12 3.4 Z" fill="#0b1220"/><path d="M15.7 4 L14.6 .8 L12 3.4 Z" fill="#0b1220"/><circle cx="12" cy="6.8" r="4.6" fill="#0b1220"/></svg>', 24, Math.round(W * 0.50), 28);
+    }
+    if (cast.dog) {
+      var dogF = addFriend('<svg width="34" height="27" viewBox="0 0 34 27"><rect x="6" y="10" width="20" height="13" rx="6" fill="#0b1220"/><rect x="7" y="17" width="4" height="8" fill="#0b1220"/><path d="M5.5 4.5 L11 4 L8.6 11 Z" fill="#0b1220"/><circle cx="9.5" cy="8.5" r="5.4" fill="#0b1220"/><g class="siTail"><path d="M25.5 15 Q32.5 11.5 30.5 4.5" fill="none" stroke="#0b1220" stroke-width="3.4" stroke-linecap="round"/></g></svg>', 34, Math.round(W * 0.75), 28);
+      var tail = dogF.querySelector('.siTail');
+      tail.style.transformBox = 'fill-box';
+      tail.style.transformOrigin = '5% 95%';
+      var tailFrames = [];
+      for (var tf = 0; tf <= 12; tf++) tailFrames.push({ transform: 'rotate(' + (tf % 2 ? 16 : -10) + 'deg)', offset: tf / 12 });
+      interAnim(tail, tailFrames, 4800, gen);
+    }
+    if (cast.monkey) {
+      addFriend('<svg width="26" height="23" viewBox="0 0 26 23"><path d="M17 18.5 Q25 16.5 24 5.5" fill="none" stroke="#0b1220" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="15.5" rx="6.6" ry="6" fill="#0b1220"/><circle cx="5.6" cy="6" r="1.9" fill="#0b1220"/><circle cx="16.4" cy="6" r="1.9" fill="#0b1220"/><circle cx="11" cy="6.2" r="4.8" fill="#0b1220"/></svg>', 26, Math.round(W * 0.155), 15);
+    }
+    if (cast.cats >= 2) {
+      addFriend('<svg width="20" height="17" viewBox="0 0 24 21"><path d="M18.5 17 Q23 15 22 8" fill="none" stroke="#0b1220" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="11.5" cy="14.5" rx="7" ry="5.6" fill="#0b1220"/><path d="M8.3 4 L9.4 .8 L12 3.4 Z" fill="#0b1220"/><path d="M15.7 4 L14.6 .8 L12 3.4 Z" fill="#0b1220"/><circle cx="12" cy="6.8" r="4.6" fill="#0b1220"/></svg>', 20, Math.round(W * 0.045), 15);
+    }
+    friends.forEach(function (f, fi) {
+      interWait(250 + fi * 160, gen).then(function (ok) {
+        if (!ok) return;
+        interAnim(f, [{ opacity: 0 }, { opacity: 0.95 }], 800, gen);
+      });
+    });
+    // 主人公（後ろ姿。屋上で「やったぜ」をしてから、ヘリにつかまって飛び立つ）
+    var heroL = Math.round(W * 0.30);
+    var halo = mk('brFig', cam);
+    halo.style.width = '120px'; halo.style.height = '120px'; halo.style.borderRadius = '50%';
+    halo.style.left = (heroL - 26) + 'px'; halo.style.bottom = '14px';
+    halo.style.background = kind === 'night'
+      ? 'radial-gradient(circle, rgba(190,215,255,.36) 0%, rgba(190,215,255,0) 68%)'
+      : 'radial-gradient(circle, rgba(255,196,130,.34) 0%, rgba(255,196,130,0) 68%)';
+    var hero = mk('actor', cam);
+    hero.style.width = '62px';
+    hero.style.left = heroL + 'px';
+    hero.style.bottom = '27px';
+    hero.style.filter = kind === 'night'
+      ? 'drop-shadow(0 0 5px rgba(190,215,255,.7))'
+      : 'drop-shadow(0 0 5px rgba(255,196,130,.65))';
+    hero.innerHTML = '<svg width="62" height="93" viewBox="0 0 44 66">'
+      + '<path d="M17.5 40 L16.5 61" stroke="#0b1220" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M26.5 40 L27.5 61" stroke="#0b1220" stroke-width="6" stroke-linecap="round"/>'
+      + '<rect x="12" y="60" width="9.5" height="3.6" rx="1.7" fill="#0b1220"/>'
+      + '<rect x="23" y="60" width="9.5" height="3.6" rx="1.7" fill="#0b1220"/>'
+      + '<g class="siBreath">'
+      + '<path d="M14.5 21 L11.5 37" stroke="#0b1220" stroke-width="5" stroke-linecap="round"/>'
+      + '<rect x="13" y="17" width="18" height="24" rx="7" fill="#0b1220"/>'
+      + '<rect x="16.5" y="21" width="11" height="14" rx="3.5" fill="#101a2c"/>'
+      + '<rect x="16.5" y="21" width="11" height="5" rx="2.5" fill="#0c1424"/>'
+      + '<g class="siArmR"><path d="M29.5 21 L32.5 37" stroke="#0b1220" stroke-width="5" stroke-linecap="round"/></g>'
+      + '<path d="M15 10.5 A7 7 0 0 1 29 10.5 Z" fill="#0b1220"/>'
+      + '<circle cx="22" cy="10.8" r="6.4" fill="#0b1220"/>'
+      + '<rect x="15.6" y="11" width="12.8" height="2.4" rx="1.2" fill="#0b1220"/>'
+      + '<g class="siScarf"><path d="M15.5 17.5 Q5 19 2.5 29 Q8 30.5 12.5 25 Q15.5 21.5 15.5 17.5 Z" fill="#d43a2a"/>'
+      + '<path d="M16.5 19.5 Q9 22 7.5 29.5 Q12 29.5 15 24.5 Q16.8 21.8 16.5 19.5 Z" fill="#a92c1f"/>'
+      + '<path d="M14.5 15.3 Q22 18.8 29.5 15.3 L29.5 18.8 Q22 22.3 14.5 18.8 Z" fill="#d43a2a"/></g>'
+      + '</g></svg>';
+    var breathG = hero.querySelector('.siBreath');
+    interAnim(breathG, [
+      { transform: 'translateY(0px)', offset: 0 }, { transform: 'translateY(1.3px)', offset: 0.25 },
+      { transform: 'translateY(0px)', offset: 0.5 }, { transform: 'translateY(1.3px)', offset: 0.75 },
+      { transform: 'translateY(0px)', offset: 1 }
+    ], 2200, gen);
+    var scarfG = hero.querySelector('.siScarf');
+    scarfG.style.transformBox = 'fill-box';
+    scarfG.style.transformOrigin = '92% 12%';
+    interAnim(scarfG, [
+      { transform: 'rotate(0deg)' }, { transform: 'rotate(-4.5deg)' }, { transform: 'rotate(2.5deg)' },
+      { transform: 'rotate(-3.5deg)' }, { transform: 'rotate(1.5deg)' }, { transform: 'rotate(0deg)' }
+    ], 6200, gen);
+    // 「やったぜ」：右手を大きく上げる＋小さなジャンプ1回（飛び立つ前、屋上の上で）
+    var armR = hero.querySelector('.siArmR');
+    armR.style.transformBox = 'fill-box';
+    armR.style.transformOrigin = '31% 12%';
+    interAnim(armR, [
+      { transform: 'rotate(0deg)', offset: 0 },
+      { transform: 'rotate(0deg)', offset: 0.21 },
+      { transform: 'rotate(-172deg)', offset: 0.46 },
+      { transform: 'rotate(-165deg)', offset: 0.58 },
+      { transform: 'rotate(-165deg)', offset: 1 }
+    ], 2400, gen);
+    interAnim(hero, [
+      { transform: 'translateY(0px)', offset: 0 },
+      { transform: 'translateY(0px)', offset: 0.58 },
+      { transform: 'translateY(-11px)', offset: 0.68 },
+      { transform: 'translateY(0px)', offset: 0.76 },
+      { transform: 'translateY(-3px)', offset: 0.84 },
+      { transform: 'translateY(0px)', offset: 0.92 },
+      { transform: 'translateY(0px)', offset: 1 }
+    ], 2400, gen);
+    // 手すり（主人公と仲間たちの手前）
+    var fence = mk('brFig', cam);
+    fence.style.left = '0'; fence.style.bottom = '30px'; fence.style.width = '100%'; fence.style.height = '22px';
+    fence.style.zIndex = '3';
+    fence.style.background = 'repeating-linear-gradient(90deg, #0a111f 0 3px, transparent 3px 15px)';
+    [2, 11].forEach(function (ry) {
+      var rail = document.createElement('div');
+      rail.style.cssText = 'position:absolute;left:0;width:100%;height:3px;background:#0a111f;top:' + ry + 'px;';
+      fence.appendChild(rail);
+    });
+    // ヘリが迎えに来て、主人公をつかんで、遠くへ運んでいく
+    var heliWrap = mk('brFig', cam);
+    heliWrap.style.width = '110px';
+    heliWrap.style.left = (heroL - 26) + 'px';
+    heliWrap.style.top = '43px';
+    heliWrap.style.zIndex = '4';
+    heliWrap.style.transform = 'translate(-46px,-195px)';
+    heliWrap.innerHTML = '<svg width="110" height="46" viewBox="0 0 110 46">'
+      + '<rect x="6" y="2" width="98" height="3" rx="1.5" fill="#0b1220"/><rect x="52" y="5" width="4" height="6" fill="#0b1220"/>'
+      + '<path d="M6 8 L11 8 L10 22 L6.5 22 Z" fill="#0b1220"/><rect x="4.6" y="5" width="2" height="13" fill="#0b1220"/>'
+      + '<path d="M34 17 L8 12.5 L8 18.5 L34 23 Z" fill="#0b1220"/>'
+      + '<path d="M32 27 Q29 13 50 10.5 L76 10.5 Q95 12 96 22.5 Q96 31 83 33 L46 33 Q33 33 32 27 Z" fill="#0b1220"/>'
+      + '<path d="M46 33 L43 39 M78 33 L81 39" stroke="#0b1220" stroke-width="2.6"/>'
+      + '<path d="M37 39.5 L89 39.5" stroke="#0b1220" stroke-width="2.8" stroke-linecap="round"/></svg>'
+      + '<div class="siRope" style="width:3px;height:15px;background:#0b1220;margin:0 auto;opacity:0;"></div>'
+      + '<svg class="siHang" width="30" height="46" viewBox="0 0 30 46" style="display:block;margin:0 auto;opacity:0;">'
+      + '<rect x="0" y="0" width="30" height="3.4" rx="1.7" fill="#0b1220"/>'
+      + '<path d="M11 14.5 L13.8 3.6" stroke="#0b1220" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<path d="M19 14.5 L16.2 3.6" stroke="#0b1220" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<circle cx="15" cy="10.4" r="4.6" fill="#0b1220"/>'
+      + '<path d="M10.6 15.2 Q4.5 17 3.2 22.4 Q7.2 23 10.2 19.4 Z" fill="#d43a2a"/>'
+      + '<rect x="10" y="14.6" width="10" height="13" rx="4" fill="#0b1220"/>'
+      + '<path d="M12.4 27.5 L11.4 40" stroke="#0b1220" stroke-width="4.4" stroke-linecap="round"/>'
+      + '<path d="M17.6 27.5 L19.2 38" stroke="#0b1220" stroke-width="4.4" stroke-linecap="round"/></svg>';
+    var flyFar = Math.round(W * 0.55);
+    interAnim(heliWrap, [
+      { transform: 'translate(-46px,-195px) scale(1)', offset: 0 },
+      { transform: 'translate(-6px,-52px) scale(1)', offset: 0.20 },
+      { transform: 'translate(0px,0px) scale(1)', offset: 0.30 },
+      { transform: 'translate(14px,-22px) scale(0.97)', offset: 0.40 },
+      { transform: 'translate(' + Math.round(flyFar * 0.55) + 'px,-52px) scale(0.7)', offset: 0.70 },
+      { transform: 'translate(' + flyFar + 'px,-78px) scale(0.45)', opacity: 0.9, offset: 1 }
+    ], 6800, gen);
+    interWait(2200, gen).then(function (ok) {
+      if (!ok) return;
+      // 主人公がバーにつかまる（立ち姿と入れ替え）。仲間たちは見送り続ける
+      var rope = heliWrap.querySelector('.siRope');
+      var hang = heliWrap.querySelector('.siHang');
+      if (rope) interAnim(rope, [{ opacity: 0 }, { opacity: 1 }], 220, gen);
+      if (hang) interAnim(hang, [{ opacity: 0 }, { opacity: 1 }], 220, gen);
+      interAnim(hero, [{ opacity: 1 }, { opacity: 0 }], 260, gen);
+      interAnim(halo, [{ opacity: 1 }, { opacity: 0 }], 400, gen);
+    });
+    // 風の白線（右から左へ）
+    var WINDS = [[84, 26], [56, 58], [112, 40]];
+    WINDS.forEach(function (wd, wi) {
+      interWait(1200 + wi * 1600, gen).then(function (ok) {
+        if (!ok) return;
+        var line = mk('siWind', cam);
+        line.style.width = wd[0] + 'px';
+        line.style.top = wd[1] + 'px';
+        line.style.left = '0px';
+        interAnim(line, [
+          { transform: 'translate(' + (W + 40) + 'px,0)', opacity: 0 },
+          { transform: 'translate(' + Math.round(W * 0.45) + 'px,' + (wi % 2 ? 4 : -3) + 'px)', opacity: 0.55, offset: 0.45 },
+          { transform: 'translate(' + (-(wd[0] + 60)) + 'px,' + (wi % 2 ? 7 : -5) + 'px)', opacity: 0 }
+        ], 2300, gen);
+      });
+    });
+    // カメラはゆっくり引く
+    interAnim(cam, [{ transform: 'scale(1.45)' }, { transform: 'scale(1)' }], 6000, gen);
+    return interWait(6800, gen);
+  }
+
+  function playIntermission(stage, done) {
+    interWorld.innerHTML = '';
+    interAnims = [];
+    interOverlay.classList.add('show');
+    var gen = ++interGen;
+    var finished = false;
+    var finish = function () {
+      if (finished || gen !== interGen) return;
+      finished = true;
+      interGen++;
+      interAnims.forEach(function (a) { try { a.cancel(); } catch (e) { /* 済んだアニメは無視 */ } });
+      interOverlay.classList.remove('show');
+      interWorld.innerHTML = '';
+      done();
+    };
+    interOverlay.onclick = finish;
+    var interCount = Math.max(1, Math.round(stage / 3));
+    var cast = { cats: 0, dog: false, monkey: false };
+    (state.animals || []).forEach(function (a) {
+      if (a.type === 'cat') cast.cats++;
+      else if (a.type === 'dog') cast.dog = true;
+      else if (a.type === 'monkey') cast.monkey = true;
+    });
+    var scenePromise = interCount % 2 === 0
+      ? sceneSilhouette(gen, interCount, stage, cast)
+      : sceneRooftopBreather(gen, interCount);
+    scenePromise.then(function () { finish(); }, function () { finish(); });
+    setTimeout(function () { finish(); }, 10000); // 安全弁：何があっても10秒で必ず進む
+  }
+
+
+  function afterAction(res) {
+    if (!res) return;
+    switch (res.type) {
+      case 'stunned': {
+        var nowS = performance.now();
+        if (nowS - lastFastMsgAt > 900) { lastFastMsgAt = nowS; setMsg('よろけ中…！', 600); sfx.tick(); }
+        break;
+      }
+      case 'too-fast': {
+        var now = performance.now();
+        if (now - lastFastMsgAt > 900) { lastFastMsgAt = now; setMsg('早すぎ！リズムよく押そう', 700); sfx.tick(); }
+        break;
+      }
+      case 'blocked-window':
+        if (gondola && gondola.cellRow === state.floor + 2 && ((res.side === 'L' ? state.pos : state.pos + 1) === gondola.cellCol || (res.side === 'L' ? state.pos : state.pos + 1) === gondola.cellCol + 1)) setMsg('ゴンドラがいて手がかけられない！', 1500);
+        else setMsg('その窓は閉まっていて手がかけられない！横にずれて', 1500);
+        sfx.blocked(); break;
+      case 'blocked-window-move': setMsg('そっちの窓は閉まっていて移れないよ', 1200); sfx.blocked(); break;
+      case 'lowered': setMsg(defaultMsg()); sfx.lowered(); break;
+      case 'raised': setMsg(defaultMsg()); sfx.raise(); break;
+      case 'climbed': setMsg(state.floor + '階！', 700); sfx.climbed(); break;
+      case 'blocked-raised': setMsg('片手が上の窓にかかっている間は横移動できないよ', 1400); sfx.blocked(); break;
+      case 'blocked-edge': setMsg('これ以上そっちには行けないよ', 1000); sfx.blocked(); break;
+      case 'moved': setMsg(defaultMsg()); sfx.move(); break;
+      case 'roof':
+        threat = null; pots = []; throws = []; throwQueue = [];
+        setMsg('屋上だ！ヘリが来た！バーが下りてきたら ✋ でつかまれ！', 2800);
+        sfx.roof();
+        break;
+      case 'grab-miss':
+        grabAnimUntil = performance.now() + 330;
+        rescueMsgLockUntil = performance.now() + 1150;
+        setMsg('届かない！バーがもっと下りてから！', 1050);
+        sfx.whoosh();
+        break;
+      case 'rescued':
+        grabAnimUntil = performance.now() + 2200;
+        rescuedAt = performance.now();
+        setMsg('つかまった！救出成功！');
+        stopMusic(); sfx.clear();
+        setTimeout(showEnd, 1650);
+        break;
+    }
+    render();
+  }
+  function afterHazard(res) {
+    if (!res) return;
+    switch (res.type) {
+      case 'none': setMsg('間一髪！窓が閉まったけど無事だった', 1500); break;
+      case 'grace': setMsg('今は安全タイム！窓が閉まっても大丈夫だった', 1500); break;
+      case 'braced': setMsg('両手で踏ん張った！鉢が頭で割れた（少しよろける）', 1800); sfx.braced(); break;
+      case 'dropped': setMsg('窓が閉まった！1階落ちた…', 1800); sfx.dropped(); break;
+      case 'fell':
+        setMsg(res.cause === 'pot' ? '植木鉢が当たった！落ちた…' : '両手の窓が閉まった！落ちた…', 2200);
+        sfx.fell();
+        throws = []; throwQueue = [];
+        break;
+      case 'gameover':
+        setMsg('ゲームオーバー'); stopMusic(); sfx.over(); showEnd();
+        throws = []; throwQueue = [];
+        break;
+      case 'miss': setMsg('植木鉢をかわした！', 1200); break;
+    }
+    render();
+  }
+
+  function makeThreat(now) {
+    var grip = grippedWindows(state);
+    var r = Math.random();
+    var targets;
+    if (r < 0.15 && state.raised === null) {
+      targets = grip.map(function (g) { return { row: g.row, col: g.col }; });
+    } else if (r < 0.85) {
+      var g = grip[Math.floor(Math.random() * grip.length)];
+      targets = [{ row: g.row, col: g.col }];
+    } else {
+      // 次につかむ窓（上の行）のうち、開いているものを狙う
+      var cands = [state.pos, state.pos + 1].filter(function (c) {
+        return isOpen(state.building, state.floor + 2, c);
+      });
+      if (cands.length && state.floor + 2 <= state.topFloor) {
+        targets = [{ row: state.floor + 2, col: cands[Math.floor(Math.random() * cands.length)] }];
+      } else {
+        targets = [{ row: grip[0].row, col: grip[0].col }];
+      }
+    }
+    threat = { targets: targets, startAt: now, until: now + windowCloseMs(state.floor, state.stage) };
+  }
+  function resolveThreat() {
+    var targets = threat.targets;
+    threat = null;
+    targets.forEach(function (t) {
+      closedCells[key(t.row, t.col)] = true;
+      setTimeout(function () { delete closedCells[key(t.row, t.col)]; render(); }, 900);
+    });
+    afterHazard(closeWindows(state, targets));
+  }
+  function makePots(now) {
+    var n = potCount(state.floor, Math.random(), state.topFloor);
+    var usedCols = {};
+    for (var i = 0; i < n; i++) {
+      var col, tries = 0;
+      do {
+        col = (i === 0 && Math.random() < 0.6)
+          ? state.pos + Math.floor(Math.random() * 2)
+          : Math.floor(Math.random() * COLS);
+        tries++;
+      } while (usedCols[col] && tries < 10);
+      usedCols[col] = true;
+      var faces = ['👵', '👴', '🧓', '👩', '👨'];
+      pots.push({
+        col: col,
+        row: Math.min(state.floor + VIEW_ROWS - 1, state.topFloor),
+        face: faces[Math.floor(Math.random() * faces.length)],
+        phase: 'face', faceUntil: now + POT_FACE_MS, holdUntil: now + POT_FACE_MS + POT_HOLD_MS,
+        passed: false
+      });
+    }
+  }
+
+  var lastTs = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state.status === 'rescue') { tickTimers(state, dt); render(); return; }
+    if (rescuedAt) { render(); return; }
+    if (state.status !== 'playing') return;
+    tickTimers(state, dt);
+    var now = ts;
+
+    if (!threat && now >= nextThreatAt && state.grace <= 0 && drone.phase !== 'carry') { makeThreat(now); sfx.warn(); }
+    if (threat && now >= threat.until) {
+      resolveThreat();
+      var stageFactor = Math.max(0.72, 1 - 0.07 * (state.stage - 1));
+      nextThreatAt = now + (state.floor >= HARD_FLOOR ? 1800 + Math.random() * 1200 : 2200 + Math.random() * 1500) * stageFactor;
+    }
+    if (pots.length === 0 && now >= nextPotAt && state.grace <= 0 && state.floor < state.topFloor - 5 && drone.phase !== 'carry') makePots(now);
+    if (pots.length) {
+      var speed = potSpeed(state.floor);
+      var remain = [];
+      for (var i = 0; i < pots.length; i++) {
+        var p = pots[i], alive = true;
+        if (p.phase === 'face' && now >= p.faceUntil) p.phase = 'hold';
+        else if (p.phase === 'hold' && now >= p.holdUntil) { p.phase = 'fall'; sfx.potFall(); }
+        if (p.phase === 'fall') {
+          p.row -= dt * speed;
+          var triggerRow = state.floor + 1 + (state.raised ? 1 : 0);
+          if (!p.passed && p.row <= triggerRow) {
+            p.passed = true;
+            var res = applyPot(state, p.col, Math.random());
+            if (res.type === 'braced') alive = false;   // 鉢は当たって消える
+            if (res.type === 'fell' || res.type === 'gameover') { alive = false; pots = []; }
+            afterHazard(res);
+          }
+          if (alive && p.row < state.floor - 1) alive = false;
+        }
+        if (alive) remain.push(p);
+        if (state.status !== 'playing') { remain = []; break; }
+      }
+      if (pots.length && remain.length === 0) nextPotAt = now + 3500 + Math.random() * 2500;
+      pots = (state.status === 'playing') ? remain : [];
+    }
+
+    updateGondola(now, dt);
+    // 強風（ビル4から）：予告（雲が速くなる・葉が舞う）→本番（片手を上げていると突風で手が滑る）
+    if (state.stage >= 4 && state.status === 'playing' && drone.phase !== 'carry') {
+      if (wind.phase === 'none' && wind.nextAt === 0) wind.nextAt = now + 9000 + Math.random() * 6000;
+      if (wind.phase === 'none' && now >= wind.nextAt) {
+        wind.phase = 'warn'; wind.until = now + 1600; windFactor = 2.2;
+        setMsg('風が強くなってきた…！', 1500); sfx.whoosh(); spawnLeaves(2, 2600);
+      } else if (wind.phase === 'warn' && now >= wind.until) {
+        wind.phase = 'gust'; wind.until = now + 3000; wind.tickAt = now + 500; windFactor = 4;
+        setMsg('強風！片手を上げていると滑る！', 1600); sfx.whoosh(); spawnLeaves(6, 1500);
+      } else if (wind.phase === 'gust') {
+        if (now >= wind.tickAt) {
+          wind.tickAt = now + 900;
+          spawnLeaves(3, 1300);
+          if (state.raised !== null) {
+            var wres = windSlip(state);
+            if (wres.type === 'wind-slip') { setMsg('風で手が滑った！', 1200); sfx.blocked(); render(); }
+          }
+        }
+        if (now >= wind.until) {
+          wind.phase = 'none'; windFactor = 1;
+          wind.nextAt = now + 15000 + Math.random() * 9000;
+        }
+      }
+    } else if (wind.phase !== 'none') {
+      wind.phase = 'none'; windFactor = 1; wind.nextAt = now + 8000;
+    }
+
+    // 犬の検知：近づくと吠えて主人を呼びに隠れ、2秒後に主人と現れて物を投げてくる
+    // （ドローン運搬中は素通りするので検知しない）
+    var newAlerts = drone.phase === 'carry' ? [] : checkDogAlerts(state);
+    if (newAlerts.length) {
+      barkAt = { a: newAlerts[0], until: now + 950, text: 'ワン！' };
+      sfx.bark();
+      setMsg('犬が吠えた！主人を呼びに行った…', 1800);
+      newAlerts.forEach(function (dg, di) {
+        dogAnims[key(dg.row, dg.col)] = { start: now, ownerShown: false };
+        for (var ti = 0; ti < 3; ti++) throwQueue.push({ at: now + 2250 + di * 350 + ti * 550, src: dg });
+      });
+      throwQueue.sort(function (a, b) { return a.at - b.at; });
+    }
+    // 主人が現れた瞬間の知らせ
+    for (var dk in dogAnims) {
+      var dan = dogAnims[dk];
+      if (!dan.ownerShown && now - dan.start >= 2000) {
+        dan.ownerShown = true;
+        setMsg('主人が来た！物を投げてくる！', 1500);
+        sfx.tick();
+      }
+    }
+    // サルの検知：気づいてキー！と鳴き、気まぐれで物を投げたり投げなかったりする
+    var newMonkeys = drone.phase === 'carry' ? [] : checkMonkeyAlerts(state);
+    if (newMonkeys.length) {
+      var m0 = newMonkeys[0];
+      barkAt = { a: m0, until: now + 800, text: 'キー！' };
+      sfx.shrike();
+      newMonkeys.forEach(function (mk, mi) {
+        var atk = monkeyDecide(Math.random());
+        monkeyAnims[key(mk.row, mk.col)] = { start: now, attack: atk };
+        if (atk) {
+          throwQueue.push({ at: now + 650 + mi * 350, src: mk });
+          throwQueue.push({ at: now + 1200 + mi * 350, src: mk });
+        }
+      });
+      throwQueue.sort(function (a, b) { return a.at - b.at; });
+      var firstAtk = monkeyAnims[key(m0.row, m0.col)].attack;
+      setMsg(firstAtk ? 'サルが気づいた！何か投げてくる！' : 'サルが気づいた…けど、興味なさそう', 1600);
+    }
+    // 投げ終わった犬・サル（spent：犬は寝る、サルはバナナ）の窓は、猫の窓と同じく手がかけられるようになる
+    if (state.animals) {
+      for (var ai = 0; ai < state.animals.length; ai++) {
+        var anm = state.animals[ai];
+        if (anm.type !== 'dog' && anm.type !== 'monkey') continue;
+        if (!state.building[anm.row][anm.col]) continue;
+        var aph = anm.type === 'dog' ? dogPhase(anm, now) : monkeyPhase(anm, now);
+        if (aph === 'spent') state.building[anm.row][anm.col] = false;
+      }
+    }
+    while (throwQueue.length && now >= throwQueue[0].at) {
+      var q = throwQueue.shift();
+      // プレイヤーが投げ手の窓より上へ逃げていたら、その投げはやめる（投げ物は下にだけ投げる）
+      if (throws.length < 3 && canThrowAt(state, q.src.row)) {
+        var emojis = q.src.type === 'monkey' ? ['🍌', '🍎'] : ['📕', '👟', '🥫', '🧴'];
+        throws.push({
+          x0: q.src.col, y0: q.src.row,
+          x1: state.pos + (Math.random() < 0.5 ? 0 : 1),
+          startAt: now, dur: 780, emoji: emojis[(Math.random() * emojis.length) | 0]
+        });
+      }
+    }
+    if (throws.length) {
+      var remainT = [];
+      for (var wi2 = 0; wi2 < throws.length; wi2++) {
+        var th2 = throws[wi2];
+        if ((now - th2.startAt) / th2.dur >= 1) {
+          afterHazard(applyPot(state, th2.x1, Math.random()));
+          if (state.status !== 'playing') { remainT = []; break; }
+        } else remainT.push(th2);
+      }
+      throws = remainT;
+    }
+
+    // カラス（ビル3からは本物の障害：半分はプレイヤーの高さを狙って横切り、当たるとよろける）
+    if (!nextCrowAt) nextCrowAt = now + 22000 + Math.random() * 20000;
+    if (now >= nextCrowAt && crows.length === 0) {
+      var dirC = Math.random() < 0.5 ? 1 : -1;
+      var dangerC = state.stage >= 3 && Math.random() < 0.5;
+      var rowC = dangerC ? (state.floor + 1 + (Math.random() < 0.5 ? 0 : 1))
+                          : (dispFloor + 3 + Math.random() * 4);
+      var spdC = 85 + Math.random() * 30;
+      crows.push({ x: dirC > 0 ? -70 : dims.viewW + 70, rowF: rowC, dir: dirC, speed: spdC, ph: Math.random() * 6, danger: dangerC, hit: false });
+      if (Math.random() < 0.3) crows.push({ x: crows[0].x - dirC * 78, rowF: rowC + 0.9, dir: dirC, speed: spdC, ph: 2.1, danger: dangerC, hit: false });
+      sfx.caw();
+      if (dangerC) setMsg('カア！カラスが来る！', 1200);
+      nextCrowAt = now + 25000 + Math.random() * 20000;
+    }
+    if (crows.length) {
+      var crows2 = [];
+      for (var ci = 0; ci < crows.length; ci++) {
+        var cr = crows[ci];
+        cr.x += cr.dir * cr.speed * dt;
+        // 危険なカラスがプレイヤーの高さで体に重なったらよろける（落下・残機減なし）
+        if (cr.danger && !cr.hit && state.status === 'playing' && drone.phase !== 'carry') {
+          var pxC = dims.bLeft + (state.pos + 1) * dims.colW;
+          var cxC = cr.x + 28;
+          if (Math.abs(cxC - pxC) < dims.colW * 0.85 &&
+              (Math.abs(cr.rowF - (state.floor + 1)) < 0.7 || Math.abs(cr.rowF - (state.floor + 2)) < 0.7)) {
+            cr.hit = true;
+            var cres = crowHit(state);
+            if (cres.type === 'crow-stumble') { setMsg('カラスに当たった！よろけた…', 1500); sfx.blocked(); render(); }
+            else if (cres.type === 'crow-slip') { setMsg('カラスに当たって手が滑った！', 1500); sfx.blocked(); render(); }
+          }
+        }
+        if (cr.x > -90 && cr.x < dims.viewW + 90) crows2.push(cr);
+      }
+      crows = crows2;
+    }
+
+    // ドローン（各ビル最大1回・出現率7割）
+    if (drone.phase === 'none' && drone.plan && drone.plan.willCome && !drone.used &&
+        state.floor >= drone.plan.atFloor && state.floor <= 30) {
+      drone.phase = 'incoming';
+      drone.xF = Math.random() < 0.5 ? -80 : dims.viewW + 80;
+      drone.rowF = dispFloor + 7.5;
+      setMsg('ドローンが来た！頭上に来たら ✋ でつかまれ！', 2400);
+      sfx.drone();
+    }
+    if (drone.phase === 'incoming' || drone.phase === 'hover') {
+      var targetX = dims.bLeft + (state.pos + 1) * dims.colW;
+      var targetRow = state.floor + 3.1;
+      var kk = Math.min(1, dt * 3.2);
+      drone.xF += (targetX - drone.xF) * kk;
+      drone.rowF += (targetRow - drone.rowF) * kk;
+      if (drone.phase === 'incoming' && Math.abs(drone.xF - targetX) < 14 && Math.abs(drone.rowF - targetRow) < 0.25) {
+        drone.phase = 'hover'; drone.until = now + 3000;
+      } else if (drone.phase === 'hover' && now > drone.until) {
+        drone.phase = 'leaving'; drone.used = true;
+        setMsg('ドローンは行ってしまった…', 1500);
+      }
+    } else if (drone.phase === 'carry') {
+      drone.xF = dims.bLeft + (state.pos + 1) * dims.colW;
+      drone.rowF = state.floor + 2.95;
+      drone.liftAcc += dt;
+      while (drone.liftAcc >= 0.13 && drone.phase === 'carry') {
+        drone.liftAcc -= 0.13;
+        var lr = droneLift(state);
+        if (lr === 'lifted') { sfx.climbed(); }
+        else if (lr === 'arrived') {
+          drone.phase = 'leaving';
+          setMsg('ドローンに運んでもらった！ありがとう！', 1800);
+          sfx.roof();
+        } else if (lr === 'roof') {
+          drone.phase = 'none';
+          threat = null; pots = []; throws = []; throwQueue = [];
+          setMsg('屋上だ！ヘリが来た！バーが下りてきたら ✋ でつかまれ！', 2800);
+          sfx.roof();
+        }
+      }
+    } else if (drone.phase === 'leaving') {
+      drone.rowF += dt * 6;
+      drone.xF += dt * 40;
+      if (drone.rowF > dispFloor + 11) drone.phase = 'none';
+    }
+    render();
+  }
+
+  function beginDroneCarry() {
+    startCarry(state, Math.random());
+    drone.phase = 'carry'; drone.used = true; drone.liftAcc = 0;
+    threat = null; pots = []; throws = []; throwQueue = [];
+    setMsg('ドローンにつかまった！上に運んでもらおう！', 1800);
+    sfx.climbed();
+    render();
+  }
+  function pressHand(side) {
+    ensureAudio();
+    if (state.status === 'rescue') { afterAction(attemptGrab(state)); return; }
+    if (state.status === 'playing' && drone.phase === 'carry') return;
+    if (state.status === 'playing' && drone.phase === 'hover') { beginDroneCarry(); return; }
+    if (state.status === 'ready') { startGame(state); setMsg(defaultMsg()); }
+    afterAction(tapHand(state, side));
+    if (state.status === 'playing') startMusic();
+  }
+  function pressMove(dir) {
+    ensureAudio();
+    if (state.status === 'ready') { startGame(state); setMsg(defaultMsg()); }
+    if (state.status !== 'playing') return;
+    if (drone.phase === 'carry') return;
+    afterAction(moveSide(state, dir));
+    if (state.status === 'playing') startMusic();
+  }
+  function bindPress(el, fn) {
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); fn(); });
+  }
+  bindPress(document.getElementById('btnL'), function () { pressHand('L'); });
+  bindPress(document.getElementById('btnR'), function () { pressHand('R'); });
+  bindPress(document.getElementById('btnLeft'), function () { pressMove(-1); });
+  bindPress(document.getElementById('btnRight'), function () { pressMove(1); });
+  document.addEventListener('keydown', function (e) {
+    if (resetOverlay.classList.contains('show')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // 物理キー（e.code）でも判定する。日本語入力がONだと e.key が 'Process' になって
+    // 文字キーでは受け取れないため、F/J/A/D はキーの位置で判断するのが確実。
+    var c = e.code || '';
+    var k = (e.key || '').toLowerCase();
+    if (c === 'KeyF' || k === 'f') pressHand('L');
+    else if (c === 'KeyJ' || k === 'j') pressHand('R');
+    else if (c === 'ArrowLeft' || c === 'KeyA' || k === 'arrowleft' || k === 'a') pressMove(-1);
+    else if (c === 'ArrowRight' || c === 'KeyD' || k === 'arrowright' || k === 'd') pressMove(1);
+  });
+
+  function newGame() {
+    state = createGame((Math.random() * 1000000000) | 0);
+    lastGridKey = '';
+    dispFloor = 0; lastProgPct = -1;
+    grabAnimUntil = 0; rescuedAt = 0; rescueMsgLockUntil = 0;
+    dispL = null; dispR = null; dispFL = null; dispFR = null;
+    lastFloorChar = 0; dust = [];
+    threat = null; pots = []; closedCells = {};
+    throws = []; throwQueue = []; barkAt = null; dogAnims = {}; monkeyAnims = {};
+    drone = { phase: 'none', xF: 0, rowF: 0, until: 0, liftAcc: 0, plan: planDrone(Math.random(), Math.random(), state.topFloor), used: false };
+    gondola = makeGondola(state.stage); gondolaPrev = null;
+    crows = []; nextCrowAt = performance.now() + 22000 + Math.random() * 20000;
+    nextThreatAt = performance.now() + 2600;
+    nextPotAt = performance.now() + 4200;
+    wind = { phase: 'none', until: 0, nextAt: 0, tickAt: 0 }; windFactor = 1;
+    hideEnd();
+    startGame(state);
+    setMsg(defaultMsg());
+    ensureAudio();
+    startMusic();
+    render();
+  }
+  btnMain.addEventListener('click', function () {
+    ensureAudio();
+    if (state.status === 'ready') { startGame(state); setMsg(defaultMsg()); startMusic(); render(); }
+    else if (state.status === 'cleared') nextBuilding();
+    else if (state.status === 'gameover') newGame();
+  });
+  function nextBuilding() {
+    state = advanceStage(state, (Math.random() * 1000000000) | 0);
+    lastGridKey = '';
+    dispFloor = 0; lastProgPct = -1;
+    grabAnimUntil = 0; rescuedAt = 0; rescueMsgLockUntil = 0;
+    dispL = null; dispR = null; dispFL = null; dispFR = null;
+    lastFloorChar = 0; dust = [];
+    threat = null; pots = []; closedCells = {};
+    throws = []; throwQueue = []; barkAt = null; dogAnims = {}; monkeyAnims = {};
+    drone = { phase: 'none', xF: 0, rowF: 0, until: 0, liftAcc: 0, plan: planDrone(Math.random(), Math.random(), state.topFloor), used: false };
+    gondola = makeGondola(state.stage); gondolaPrev = null;
+    crows = []; nextCrowAt = performance.now() + 22000 + Math.random() * 20000;
+    nextThreatAt = performance.now() + 2600;
+    nextPotAt = performance.now() + 4200;
+    wind = { phase: 'none', until: 0, nextAt: 0, tickAt: 0 }; windFactor = 1;
+    hideEnd();
+    startGame(state);
+    setMsg(state.stage === 2 ? 'ビル2！窓に猫がいるよ。じっと見られている…' : (state.stage === 3 ? 'ビル3！犬がいるよ。近づくと吠えるから気をつけて。窓拭きゴンドラも通るよ。カラスにも注意！' : (state.stage === 4 ? 'ビル4！サルがいるよ。気まぐれだから気をつけて。強風にも注意！' : 'ビル' + state.stage + '！登りきってヘリに救出されよう')));
+    ensureAudio();
+    startMusic();
+    render();
+  }
+  var btnSound = document.getElementById('btnSound');
+  function syncSoundBtn() { btnSound.textContent = soundOn ? '🔊 音オン' : '🔇 音オフ'; }
+  btnSound.addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem('skyclimber_sound', soundOn ? 'on' : 'off'); } catch (e) { /* 保存できなくても切り替えは有効 */ }
+    syncSoundBtn();
+    if (!soundOn) { stopMusic(); if (actx) actx.suspend(); }
+    else { ensureAudio(); if (state.status === 'playing') startMusic(); }
+  });
+  syncSoundBtn();
+  document.getElementById('btnAgain').addEventListener('click', function () {
+    if (state.status === 'cleared') nextBuilding();
+    else newGame();
+  });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    if (state.status === 'playing') resetOverlay.classList.add('show');
+    else newGame();
+  });
+  document.getElementById('btnResetCancel').addEventListener('click', function () {
+    resetOverlay.classList.remove('show');
+  });
+  document.getElementById('btnResetOk').addEventListener('click', function () {
+    resetOverlay.classList.remove('show');
+    newGame();
+  });
+  resetOverlay.addEventListener('click', function (e) {
+    if (e.target === resetOverlay) resetOverlay.classList.remove('show');
+  });
+
+  buildClouds();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function () {
+var btn = document.getElementById('btnCopy');
+if (!btn) return;
+function buildText() {
+var title = document.getElementById('endTitle').textContent;
+var text = document.getElementById('endText').textContent;
+var score = document.getElementById('endScore').textContent;
+return '' + title + ' スコアは' + score + '。' + text +
+'\n▼ゲームはこちら\nhttps://itsukiaida.github.io/sky-climber/';
+}
+function done() {
+btn.textContent = 'コピーしました';
+setTimeout(function () { btn.textContent = '📋 結果をコピーする';}, 1600);
+}
+function fallbackCopy() {
+var ta = document.createElement('textarea');
+ta.value = buildText();
+ta.style.position = 'fixed'; ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand('copy');} catch (e) {}
+document.body.removeChild(ta);
+}
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(buildText()).then(done).catch(function () { fallbackCopy(); done();});
+} else { fallbackCopy(); done();}
+});
+})();
+</script>
+</body>
+</html>
